@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>73ML Save Editor</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--bg2:#121a2e;--card:#18233b;--line:#2a3a5c;--tx:#eef3ff;--mut:#93a4c6;--ac:#5aa2ff;--ac2:#2f6fd6;--ok:#3ecf8e;--warn:#ffb454;--bad:#ff6b6b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif}
+header{position:sticky;top:0;z-index:20;display:flex;gap:10px;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:rgba(11,16,32,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header h1{font-size:16px;margin:0;flex:1;min-width:0}
+header h1 small{display:block;font-weight:400;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+main{max-width:860px;margin:0 auto;padding:14px 14px calc(88px + env(safe-area-inset-bottom,0px))}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;overflow-x:auto;background:var(--bg2);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1 0 auto;min-width:68px;background:none;border:0;color:var(--mut);padding:11px 2px;font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button b{font-size:18px;font-weight:400}
+nav button.on{color:var(--ac)}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--tx);padding:9px 14px;border-radius:10px;cursor:pointer}
+button.pri,.btn.pri{background:var(--ac2);border-color:var(--ac2);font-weight:600}
+button.pri:disabled{opacity:.4}
+button.sm{padding:6px 10px;font-size:13px}
+button.danger{border-color:#7a3340;color:#ffb3bb}
+input,select,textarea{font:inherit;color:var(--tx);background:#0f172a;border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--ac);outline-offset:-1px}
+option:disabled{color:#667799}
+textarea{font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;min-height:48vh;resize:vertical}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:14px;margin:0 0 10px;color:var(--mut);font-weight:600;letter-spacing:.02em;text-transform:uppercase}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.grid.w2{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.stat{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat span{display:block;font-size:11px;color:var(--mut)}
+.stat b{font-size:17px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>.grow{flex:1;min-width:120px}
+.hint{color:var(--mut);font-size:12.5px}
+.warn{color:var(--warn)}
+.pl{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid var(--line);background:var(--card);border-radius:12px;margin-bottom:8px;cursor:pointer}
+.pl:active{background:#1d2b49}
+.pl .ovr{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:17px;background:#10213f;border:1px solid var(--ac2)}
+.pl .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .sub{font-size:12px;color:var(--mut)}
+.pl .mid{flex:1;min-width:0}
+.pl .r{text-align:right;font-size:12px;color:var(--mut);flex:none}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;background:#223457;color:#bcd0f5;margin-right:4px}
+.tag.bad{background:#4a2330;color:#ffc2c9}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:#223457;border-radius:99px;padding:4px 10px;font-size:12.5px;cursor:pointer}
+.chip:after{content:" ×";color:var(--mut)}
+.sheet{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+.sheet[hidden]{display:none}
+.sheet .bar{position:sticky;top:0;z-index:2;display:flex;gap:10px;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:rgba(11,16,32,.95);border-bottom:1px solid var(--line)}
+.sheet .bar h3{margin:0;flex:1;font-size:16px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet .body{max-width:860px;margin:0 auto;padding:14px}
+details{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--card)}
+summary{padding:12px 14px;cursor:pointer;font-weight:600}
+details>div{padding:0 14px 14px}
+.pgrid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}
+.pgrid label{margin:0;font-size:11px}
+.pgrid input{padding:6px 7px}
+.pgrid .mod input{border-color:var(--warn)}
+.drop{border:2px dashed var(--line);border-radius:18px;padding:36px 18px;text-align:center;margin-top:8vh}
+.drop h2{margin:0 0 6px}
+#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#243556;border:1px solid var(--ac2);padding:10px 16px;border-radius:12px;z-index:99;max-width:90vw;opacity:0;pointer-events:none;transition:.2s}
+#toast.on{opacity:1}
+#toast.err{border-color:var(--bad)}
+.range{width:100%;accent-color:var(--ac)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border:0}
+.pos{font-weight:700;color:var(--ac)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--mut);font-weight:500}
+.link{color:var(--ac);text-decoration:none;border:1px solid var(--line);padding:9px 14px;border-radius:10px;display:inline-block}
+.kv span{color:var(--mut)}
+.thumb{flex:none;width:44px;height:56px;border-radius:8px;object-fit:cover;background:#10213f;border:1px solid var(--line);display:grid;place-items:center;font-size:11px;color:var(--mut);overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.cbig{display:flex;gap:14px;align-items:flex-start}
+.cbig .thumb{width:110px;height:146px;border-radius:12px;font-size:13px}
+.tag.type{background:#3a2f12;color:#ffd98a}
+</style>
+</head>
+<body>
+<header>
+  <h1>73ML Save Editor<small id="fileinfo">Belum ada file</small></h1>
+  <button id="btnOpen">Buka</button>
+  <button id="btnSave" class="pri" disabled>Simpan</button>
+  <input id="file" type="file" hidden>
+</header>
+<main id="view"></main>
+<nav id="tabs" hidden></nav>
+<div id="sheet" class="sheet" hidden></div>
+<div id="toast"></div>
+
+<script>
+/* ===================== CORE (tanpa DOM, bisa diuji) ===================== */
+const Core=(()=>{
+  const RAW_OK=(()=>{try{return typeof JSON.rawJSON==='function'&&JSON.parse('1',(k,v,c)=>c&&c.source)==='1'}catch(e){return false}})();
+  // angka bulat > 2^53 (mis. serial pelatih) dijaga agar tidak rusak saat disimpan ulang
+  const rev=(k,v,c)=>(RAW_OK&&typeof v==='number'&&c&&c.source&&!Number.isSafeInteger(v)&&/^-?\d+$/.test(c.source))?JSON.rawJSON(c.source):v;
+  const parse=t=>JSON.parse(t,rev);
+  // untuk data tabel: pertahankan teks angka persis seperti aslinya (mis. 90.0 tetap 90.0)
+  const revExact=(k,v,c)=>(RAW_OK&&typeof v==='number'&&c&&c.source&&c.source!==String(v)&&/^-?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(c.source))?JSON.rawJSON(c.source):v;
+  const parseExact=t=>JSON.parse(t,revExact);
+  async function gunzip(buf){
+    const u=new Uint8Array(buf);
+    if(u[0]===0x1f&&u[1]===0x8b){
+      const ds=new DecompressionStream('gzip');
+      const w=ds.writable.getWriter();w.write(u);w.close();
+      return new TextDecoder().decode(await new Response(ds.readable).arrayBuffer());
+    }
+    return new TextDecoder().decode(u);
+  }
+  async function gzip(text){
+    const cs=new CompressionStream('gzip');
+    const w=cs.writable.getWriter();w.write(new TextEncoder().encode(text));w.close();
+    return new Uint8Array(await new Response(cs.readable).arrayBuffer());
+  }
+  const getBy=(o,p)=>p.split('.').reduce((a,k)=>a==null?undefined:a[k],o);
+  function setBy(o,p,v){const ks=p.split('.');let a=o;for(let i=0;i<ks.length-1;i++){if(a[ks[i]]==null||typeof a[ks[i]]!=='object')a[ks[i]]={};a=a[ks[i]]}a[ks[ks.length-1]]=v}
+  function scanNames(S){
+    const rows=S.tables.gameplayers.rows;
+    const cards=new Set(rows.map(r=>String(r[0])));
+    const want=new Map();cards.forEach(c=>want.set(c,{c,pid:false}));
+    try{const f=parse(S.meta.iml_finance_v1);
+      for(const [pid,o] of Object.entries((f.relationships&&f.relationships.players)||{}))
+        if(o&&cards.has(String(o.card)))want.set(String(pid),{c:String(o.card),pid:true});
+    }catch(e){}
+    const out={};
+    const walk=o=>{
+      if(Array.isArray(o)){for(const v of o)walk(v);return}
+      if(o&&typeof o==='object'){
+        if(typeof o.name==='string'){
+          for(const k of ['id','pid','card','who','player']){
+            const v=o[k];if(v==null)continue;
+            const w=want.get(String(v));if(!w||out[w.c])continue;
+            if(w.pid&&k==='id'&&!('pos' in o||'born' in o))continue;
+            out[w.c]={name:o.name,pos:o.pos,nat:o.nat,born:o.born};
+          }
+        }
+        for(const k in o)walk(o[k]);
+      }
+    };
+    for(const [k,v] of Object.entries(S.meta)){
+      if(typeof v!=='string'||(v[0]!=='{'&&v[0]!=='[')||/^my_league_history|^iml_news_leagues/.test(k))continue;
+      try{walk(parse(v))}catch(e){}
+    }
+    return out;
+  }
+  // kemampuan: indeks 14-40 (kecuali 33). Slot bernilai 40 = kemungkinan statistik kiper pada pemain lapangan.
+  function boostAbilities(params,target,includeBaseline){
+    let n=0;
+    for(let i=14;i<=40;i++){
+      if(i===33)continue;
+      if(!includeBaseline&&params[i]===40)continue;
+      if(params[i]<target){params[i]=target;n++}
+    }
+    return n;
+  }
+  const POS=['GK','CB','LB','RB','DMF','CMF','LMF','RMF','AMF','LWF','RWF','SS','CF'];
+  const KNOWN_BORN={'cristiano ronaldo':'1985-02-05','lionel messi':'1987-06-24','neymar jr':'1992-02-05','fermín lópez':'2003-05-11','john stones':'1994-05-28'};
+  const md=d=>d.slice(5,10);
+  function ageAt(born,date){if(!born||!date||!/^\d{4}-\d\d-\d\d/.test(born))return null;return +date.slice(0,4)-+born.slice(0,4)-(md(born)>md(date)?1:0)}
+  function bornForAge(born,date,age){const bm=(born&&/^\d{4}-\d\d-\d\d/.test(born))?md(born):'01-01';return (+date.slice(0,4)-age-(bm>md(date)?1:0))+'-'+bm}
+  return {RAW_OK,parse,parseExact,gunzip,gzip,getBy,setBy,scanNames,boostAbilities,POS,KNOWN_BORN};
+})();
+if(typeof module!=='undefined')module.exports=Core;
+
+/* ===================== UI ===================== */
+if(typeof document!=='undefined'){(()=>{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=n=>Number(n).toLocaleString('id-ID',{maximumFractionDigits:2});
+const num=v=>{const x=Number(String(v).replace(',','.'));return Number.isFinite(x)?x:0};
+const {parse,parseExact,getBy,setBy,POS,KNOWN_BORN}=Core;
+const POSN=['GK – Kiper','CB – Bek tengah','LB – Bek kiri','RB – Bek kanan','DMF – Gelandang bertahan','CMF – Gelandang tengah','LMF – Gelandang kiri','RMF – Gelandang kanan','AMF – Gelandang serang','LWF – Sayap kiri','RWF – Sayap kanan','SS – Second striker','CF – Penyerang tengah'];
+
+/* ---------- tabel nama (diverifikasi dari halaman pemain di pesdb.net) ---------- */
+const NAT={144:'Argentina',145:'Bolivia',146:'Brasil',147:'Chile',148:'Kolombia',149:'Ekuador',150:'Paraguay',151:'Peru',152:'Uruguay',153:'Venezuela',197:'Belgia',198:'Bosnia & Herzegovina',199:'Bulgaria',200:'Kroasia',201:'Siprus',202:'Ceko',203:'Denmark',204:'Inggris',205:'Estonia',206:'Kepulauan Faroe',207:'Finlandia',208:'Prancis',209:'Georgia',210:'Jerman',211:'Gibraltar',212:'Yunani',213:'Hungaria',214:'Islandia',215:'Italia',216:'Latvia',217:'Liechtenstein',218:'Lituania',219:'Luksemburg',220:'Makedonia Utara',221:'Malta',222:'Moldova',223:'Montenegro',224:'Belanda',225:'Irlandia Utara',226:'Norwegia',227:'Polandia',228:'Portugal',229:'Irlandia',230:'Rumania',231:'Rusia',232:'Skotlandia',233:'Serbia',234:'Slovakia',235:'Slovenia',236:'Spanyol',237:'Swedia',238:'Swiss',239:'Turki',240:'Ukraina',241:'Wales'};
+/* kode negara di rekam dunia save (ESP, ENG, …) <-> ID negara kartu */
+const CODE2ID={ARG:144,BOL:145,BRA:146,CHI:147,COL:148,ECU:149,PAR:150,PER:151,URU:152,VEN:153,BEL:197,BIH:198,BUL:199,CRO:200,CYP:201,CZE:202,DEN:203,ENG:204,EST:205,FRO:206,FIN:207,FRA:208,GEO:209,GER:210,GIB:211,GRE:212,HUN:213,ISL:214,ITA:215,LVA:216,LIE:217,LTU:218,LUX:219,MKD:220,MLT:221,MDA:222,MNE:223,NED:224,NIR:225,NOR:226,POL:227,POR:228,IRL:229,ROM:230,RUS:231,SCO:232,SBA:233,SVK:234,SVN:235,ESP:236,SWE:237,SUI:238,TUR:239,UKR:240,WAL:241};
+const ID2CODE={};for(const c in CODE2ID)ID2CODE[CODE2ID[c]]=c;
+const PS1={0:'Tanpa gaya bermain',1:'Goal Poacher',2:'Dummy Runner',3:'Fox in the Box',4:'Prolific Winger',5:'Classic No. 10',6:'Hole Player',7:'Box-to-Box',8:'Anchor Man',10:'Extra Frontman',11:'Offensive Full-back',12:'Defensive Full-back',13:'Deep-lying Forward',14:'Creative Playmaker',15:'Build Up',18:'Roaming Flank',19:'Cross Specialist',20:'Orchestrator',21:'Full-back Finisher',34:'Kiper Build-up'};
+const PS2={0:'Tanpa gaya bermain',9:'The Destroyer',16:'Offensive Goalkeeper',17:'Defensive Goalkeeper',23:'Press Back',24:'Front Line Pressure',25:'Front Line Poacher',26:'Attack Outlet',27:'All-Action Defender',28:'Pass Disruptor',29:'Covering Role',30:'High-line Master',31:'Tough Marker',32:'Deep Defender',33:'Kiper Penyapu'};
+const SKN={oneTouchPass:'One-touch Pass',throughPassing:'Through Passing',interception:'Interception',outsideCurler:'Outside Curler',captaincy:'Captaincy',pinpointCrossing:'Pinpoint Crossing',fightingSpirit:'Fighting Spirit',blocker:'Blocker',firstTimeShot:'First-time Shot',lowLoftedPass:'Low Lofted Pass',weightedPass:'Weighted Pass',slidingTackle:'Sliding Tackle',longRangeShooting:'Long-range Shooting',doubleTouch:'Double Touch',manMarking:'Man Marking',aerialSuperiority:'Aerial Superiority',stepOnSkillControl:'Step-on Skill Control',longRangeDrive:'Long-range Drive',superSub:'Super-sub',trackBack:'Track Back',phenomenalPassing:'Phenomenal Passing',headingSkill:'Heading',incisiveRun:'Incisive Run',longBallExpert:'Long Ball Expert',mazingRun:'Mazing Run',gkHighPunt:'GK High Punt',gkLongThrow:'GK Long Throw',gkLowPunt:'GK Low Punt',gkPenaltySaver:'GK Penalty Saver',gkSpiritRoar:'GK Spirit Roar',accelerationBurst:'Acceleration Burst',acrobaticClear:'Acrobatic Clear',acrobaticFinishing:'Acrobatic Finishing',aerialForte:'Aerial Forte',attackTrigger:'Attack Trigger',blitzCurler:'Blitz Curler',bulletHeader:'Bullet Header',cutBehindTurn:'Cut Behind & Turn',earlyCrosser:'Early Cross',edgedCrossing:'Edged Crossing',flipFlap:'Flip Flap',fortress:'Fortress',gamesmanship:'Gamesmanship',longRangeCurler:'Long-range Curler',longReachTackle:'Long Reach Tackle',longThrow:'Long Throw',lowScreamer:'Low Screamer',magneticFeet:'Magnetic Feet',marseilleTurn:'Marseille Turn',momentumDribbling:'Momentum Dribbling',penaltySpecialist:'Penalty Specialist',phenomenalFinishing:'Phenomenal Finishing',risingShots:'Rising Shot',scissorsFeint:'Scissors Feint',shadowHunt:'Shadow Hunt',trickster:'Trickster',visionaryPass:'Visionary Pass'};
+const SKX={sombrero:'Sombrero',scotchMove:'Scotch Move',soleControl:'Sole Control',chipShotControl:'Chip Shot Control',knuckleShot:'Knuckle Shot',dippingShot:'Dipping Shot',heelTrick:'Heel Trick',rabona:'Rabona',noLookPass:'No Look Pass'};
+const UNV=new Set(Object.keys(SKX));
+Object.keys(SKX).forEach(k=>{if(!SKN[k])SKN[k]=SKX[k]});
+const ABN={0:'Posisi utama',14:'Attacking Awareness',15:'Heading',16:'GK Awareness',17:'Ball Control',18:'Low Pass',19:'Lofted Pass',20:'Finishing',21:'Tight Possession',22:'Dribbling',23:'Defensive Awareness',24:'Tackling',25:'Aggression',26:'Defensive Engagement',27:'Set Piece Taking',28:'Curl',29:'GK Catching',30:'GK Parrying',31:'GK Reflexes',32:'GK Reach',33:'Form',34:'Stamina',35:'Acceleration',36:'Physical Contact',37:'Kicking Power',38:'Speed',39:'Jumping',40:'Balance',47:'Tinggi (cm)',48:'Berat (kg)',61:'Gaya menyerang (ID)',62:'Gaya bertahan (ID)'};
+const PESDB_ATTRS={14:['Attacking Awareness','Offensive Awareness'],15:['Heading'],16:['GK Awareness'],17:['Ball Control'],18:['Low Pass'],19:['Lofted Pass'],20:['Finishing'],21:['Tight Possession'],22:['Dribbling'],23:['Defensive Awareness'],24:['Tackling'],25:['Aggression'],26:['Defensive Engagement'],27:['Set Piece Taking'],28:['Curl'],29:['GK Catching'],30:['GK Parrying'],31:['GK Reflexes'],32:['GK Reach'],34:['Stamina'],35:['Acceleration'],36:['Physical Contact'],37:['Kicking Power'],38:['Speed'],39:['Jumping'],40:['Balance']};
+const natName=id=>NAT[id]||('Negara #'+id);
+const psName=(t,id)=>(t[id])||('Gaya #'+id);
+const skName=k=>SKN[k]||k;
+function opts(map,cur,pre){const ks=Object.keys(map).map(Number);if(!ks.includes(cur))ks.push(cur);ks.sort((a,b)=>a-b);return ks.map(k=>`<option value="${k}"${k===cur?' selected':''}>${esc((map[k]||pre+' (belum dikenal)')+' · ID '+k)}</option>`).join('')}
+
+const LS={get(){try{return JSON.parse(localStorage.getItem('73ml_names')||'{}')}catch(e){return {}}},set(o){try{localStorage.setItem('73ml_names',JSON.stringify(o))}catch(e){}}};
+let S=null,fname='',names={},meta={},metaDirty=new Set(),pl={},plDirty=new Set(),sq=null,sqDirty=false,ov=LS.get(),wIdx={};
+let pidSt=null;let addState=null;let tab='home',q='',sortBy='ovr',curIdx=null,advKey='summary',syncBase=false;
+
+function toast(msg,err){const t=$('#toast');t.textContent=msg;t.className='on'+(err?' err':'');clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',2600)}
+const dirtyCount=()=>metaDirty.size+plDirty.size+(sqDirty?1:0)+(S&&S._sumDirty?1:0);
+function refreshBar(){
+  $('#btnSave').disabled=!S;
+  $('#btnSave').textContent=dirtyCount()?'Simpan •':'Simpan';
+  $('#fileinfo').textContent=S?(fname+' · '+(S.summary.team_name||'')+' S'+S.summary.season):'Belum ada file';
+}
+function M(k){if(!(k in meta))meta[k]=parse(S.meta[k]);return meta[k]}
+function dM(k){M(k);metaDirty.add(k);refreshBar()}
+function P(i){if(!(i in pl))pl[i]=parseExact(S.tables.gameplayers.rows[i][2]);return pl[i]}
+function dP(i){P(i);plDirty.add(i);refreshBar()}
+function SQ(){if(!sq)sq=parseExact(S.tables.squads.rows[0][1]);return sq}
+const cardOf=i=>String(S.tables.gameplayers.rows[i][0]);
+const gdate=()=>S.summary.date||'2026-07-01';
+
+/* ---------- indeks data dunia (umur, klub, dll.) ---------- */
+function buildWorldIndex(){
+  wIdx={};pidSt=null;
+  const rows=S.tables.gameplayers.rows,cards=new Set(rows.map(r=>String(r[0])));
+  const p2c={};
+  try{for(const [pid,o] of Object.entries(M('iml_finance_v1').relationships.players||{}))if(o&&cards.has(String(o.card)))p2c[String(pid)]=String(o.card)}catch(e){}
+  const direct=new Set();
+  for(const k of Object.keys(S.meta).filter(k=>/^iml_world(_v1|_lg_\d+)$/.test(k))){
+    let w;try{w=M(k)}catch(e){continue}
+    for(const [pid,rec] of Object.entries(w.players||{})){
+      // rekam yang kolom 'card'-nya sama dengan kartu pemain = rekam yang dibaca game; utamakan ini
+      if(rec&&cards.has(String(rec.card))){if(direct.has(String(rec.card))&&/^c\d+$/.test(pid))continue;wIdx[String(rec.card)]={k,pid};direct.add(String(rec.card))}
+      else if(p2c[pid]&&!direct.has(p2c[pid]))wIdx[p2c[pid]]={k,pid};
+    }
+  }
+}
+function wrec(i){const x=wIdx[cardOf(i)];if(!x)return null;const r=M(x.k).players[x.pid];return r?{k:x.k,pid:x.pid,rec:r}:null}
+const cloneJ=o=>parse(JSON.stringify(o));
+const cardLike=(old,card)=>typeof old==='number'?card:String(card);
+function worldRef(){
+  let any=null;
+  for(const c in wIdx){const x=wIdx[c],r=(M(x.k).players||{})[x.pid];if(!r)continue;
+    const ref={k:x.k,pid:x.pid,rec:r};
+    if(r.club!=null&&String(r.club)===String(S.summary.team))return ref;
+    if(!any)any=ref}
+  return any;
+}
+function newPid(card){
+  if(!pidSt){
+    pidSt={num:true,mx:-1n};
+    const see=k=>{if(/^\d+$/.test(k)){const b=BigInt(k);if(b>pidSt.mx)pidSt.mx=b}else pidSt.num=false};
+    for(const k of Object.keys(S.meta).filter(k=>/^iml_world(_v1|_lg_\d+)$/.test(k))){try{Object.keys(M(k).players||{}).forEach(see)}catch(e){}}
+    try{Object.keys(M('iml_finance_v1').relationships.players||{}).forEach(see)}catch(e){}
+    if(pidSt.mx<0n)pidSt.num=false;
+  }
+  if(pidSt.num){pidSt.mx+=1n;return pidSt.mx.toString()}
+  return 'c'+card;
+}
+// daftar pemain di klub (array berisi id-pemain dunia): tambah / hapus id
+function rosterWalk(W,club,fn){
+  const cl=(W.clubs||{})[String(club)];if(!cl)return 0;let n=0;
+  const walk=o=>{
+    if(Array.isArray(o)){
+      if(o.length&&o.every(v=>(typeof v==='string'||typeof v==='number')&&(String(v) in (W.players||{}))))n+=fn(o);
+      else o.forEach(v=>{if(v&&typeof v==='object')walk(v)});
+    }else if(o&&typeof o==='object'){for(const k in o)walk(o[k])}
+  };
+  walk(cl);return n;
+}
+function syncRec(rec,i){
+  const card=cardOf(i),p=P(i),nm=info(i).name;
+  if('card' in rec)rec.card=cardLike(rec.card,card);
+  if(nm&&'name' in rec)rec.name=nm;
+  if(typeof rec.pos==='string')rec.pos=POS[p.parameters[0]]||rec.pos;
+  if(p._nation_id!=null){if(typeof rec.nat==='number')rec.nat=p._nation_id;else if(typeof rec.nat==='string'&&ID2CODE[p._nation_id])rec.nat=ID2CODE[p._nation_id]}
+  if(typeof rec.ovr==='number')rec.ovr=p._overall;
+  const ca=p._iml_ca||{},ct=p._iml_contract||{};
+  if(typeof rec.ca==='number'&&ca.ca!=null)rec.ca=ca.ca;
+  if(typeof rec.pa==='number'&&ca.pa!=null)rec.pa=ca.pa;
+  if(typeof rec.wage==='number'&&ct.wage!=null)rec.wage=ct.wage;
+  if(typeof rec.until==='number'&&ct.until!=null)rec.until=ct.until;
+}
+function ensureWorld(i,hint){
+  let w=wrec(i);if(w)return w;
+  const ref=hint||worldRef();if(!ref)return null;
+  const card=cardOf(i),p=P(i),W=M(ref.k);if(!W.players)return null;
+  const rec=cloneJ(ref.rec),pid=newPid(card),nm=info(i).name;
+  syncRec(rec,i);
+  if(!nm&&'name' in rec)rec.name='';
+  if(!hint||!hint.keepBorn){const kb=KNOWN_BORN[(nm||'').toLowerCase()]||(ov[card]||{}).born;if(kb)rec.born=kb}
+  W.players[pid]=rec;dM(ref.k);
+  try{const F=M('iml_finance_v1'),R=F.relationships.players,r0=R[ref.pid];
+    R[pid]=Object.assign(r0?cloneJ(r0):{},{card:cardLike(r0?r0.card:card,card)});dM('iml_finance_v1')}catch(e){}
+  rosterWalk(W,rec.club,a=>{const j=a.findIndex(v=>String(v)===String(ref.pid));
+    if(j<0||a.some(v=>String(v)===String(pid)))return 0;a.push(typeof a[j]==='number'?Number(pid):String(pid));return 1});
+  wIdx[card]={k:ref.k,pid};
+  return {k:ref.k,pid,rec};
+}
+function info(i){
+  const c=cardOf(i),o=ov[c]||{},w=wrec(i),n=names[c]||{},rec=w?w.rec:{};
+  const name=o.name||rec.name||n.name||null;
+  const born=rec.born||o.born||KNOWN_BORN[(name||'').toLowerCase()]||n.born||null;
+  const bornSrc=rec.born?'save':o.born?'manual':KNOWN_BORN[(name||'').toLowerCase()]?'bawaan':n.born?'save':'';
+  return {name,born,bornSrc,pos:rec.pos||n.pos||null,nat:rec.nat||n.nat||null,w};
+}
+// negara kartu mengikuti negara asli pemain (kode negara di rekam dunia)
+function autoNatAll(){
+  let n=0;
+  S.tables.gameplayers.rows.forEach((r,i)=>{const w=wrec(i);if(!w||typeof w.rec.nat!=='string')return;
+    const id=CODE2ID[w.rec.nat];if(id==null)return;const p=P(i);
+    if(p._nation_id!==id){p._nation_id=id;dP(i);n++}});
+  return n;
+}
+function syncNat(i){const w=wrec(i),c=ID2CODE[P(i)._nation_id];
+  if(w&&c&&typeof w.rec.nat==='string'&&w.rec.nat!==c){w.rec.nat=c;dM(w.k)}}
+const pname=i=>info(i).name||('Pemain #'+cardOf(i).slice(-6));
+const autoImg=c=>'https://pesdb.net/assets/img/card/f'+c+'.png';
+// jenis kartu dari pola ID kartu pesdb (dugaan dari contoh yang terlihat)
+function guessType(c){c=String(c);if(c.length<=7)return 'Standard';
+  if(c.length>=14){if(c.startsWith('89'))return 'Big Time';if(c.startsWith('88'))return 'Epic';if(c.startsWith('105'))return 'Highlight';if(c.startsWith('106'))return 'Show Time';if(c.startsWith('52'))return 'Trending'}
+  return null}
+const cardType=i=>{const c=cardOf(i),o=ov[c]||{};if(o.type)return o.type;const k=(typeof CAT!=='undefined')&&CAT.find(x=>x.card===c);if(k)return k.label;const g=guessType(c);return g?g+' (dugaan)':null};
+const thumb=i=>{const o=ov[cardOf(i)]||{},ini=esc((pname(i)||'?').split(' ').map(w=>w[0]).join('').slice(0,2));
+  return `<div class="thumb"><img src="${esc(o.img||autoImg(cardOf(i)))}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.parentNode.textContent='${ini}'"></div>`};
+const mainPos=i=>POS[P(i).parameters[0]]||'?';
+
+/* ---------- muat & simpan ---------- */
+async function loadFile(f){
+  try{
+    if(!Core.RAW_OK)toast('Browser lama: serial 19-digit bisa rusak. Gunakan Chrome terbaru.',true);
+    const txt=await Core.gunzip(await f.arrayBuffer());
+    const d=parseExact(txt);
+    if(d.format!=='73ml-save'||!d.tables||!d.meta)throw new Error('Bukan file .imlsave 73ML');
+    S=d;fname=f.name;meta={};metaDirty=new Set();pl={};plDirty=new Set();sq=null;sqDirty=false;names={};wIdx={};curIdx=null;tab='home';
+    refreshBar();renderTabs();
+    $('#view').innerHTML='<p class="hint">Memuat data pemain…</p>';
+    setTimeout(()=>{let nn=0;try{names=Core.scanNames(S);buildWorldIndex();nn=autoNatAll()}catch(e){console.error(e)}render();toast('File dimuat'+(nn?' · negara '+nn+' pemain disesuaikan':''))},30);
+  }catch(e){toast('Gagal membuka: '+e.message,true)}
+}
+function commitPending(){ // isian yang masih fokus belum memicu 'change' bila tombol Simpan diketuk langsung
+  const a=document.activeElement;
+  if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))a.dispatchEvent(new Event('change',{bubbles:true}));
+}
+async function saveFile(){
+  try{
+    commitPending();
+    plDirty.forEach(i=>{S.tables.gameplayers.rows[i][2]=JSON.stringify(pl[i])});
+    metaDirty.forEach(k=>{if(Object.prototype.hasOwnProperty.call(meta,k))S.meta[k]=JSON.stringify(meta[k]);else delete S.meta[k]});
+    if(sqDirty&&sq)S.tables.squads.rows[0][1]=JSON.stringify(sq);
+    const out=await Core.gzip(JSON.stringify(S));
+    const base=fname.replace(/\.imlsave$/i,'').replace(/-edited$/,'');
+    const name=base+'-edited.imlsave';
+    if(window.AndroidBridge){let b='';for(let i=0;i<out.length;i+=0x8000)b+=String.fromCharCode.apply(null,out.subarray(i,i+0x8000));window.AndroidBridge.saveFile(name,btoa(b))}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'application/octet-stream'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+    toast('Tersimpan: '+name);
+  }catch(e){toast('Gagal menyimpan: '+e.message,true)}
+}
+
+/* ---------- tab ---------- */
+const TABS=[['home','◉','Ringkasan'],['players','⚽','Pemain'],['squad','▦','Skuad'],['money','€','Keuangan'],['coach','♞','Pelatih'],['hist','★','Sejarah'],['adv','{}','Lanjutan']];
+function renderTabs(){
+  const n=$('#tabs');n.hidden=!S;
+  n.innerHTML=TABS.map(([k,i,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}"><b>${i}</b>${l}</button>`).join('');
+}
+function render(){
+  const v=$('#view');
+  if(!S){v.innerHTML=`<div class="drop"><h2>Buka file save</h2><p class="hint">Pilih file <b>.imlsave</b> dari game 73ML.<br>Semua diproses di perangkat Anda, tidak ada yang diunggah.</p><button class="pri" id="btnOpen2">Pilih file</button></div>`;return}
+  renderTabs();
+  v.innerHTML=({home:vHome,players:vPlayers,squad:vSquad,money:vMoney,coach:vCoach,hist:vHist,adv:vAdv})[tab]();
+}
+
+/* ---------- Ringkasan ---------- */
+function vHome(){
+  const s=S.summary,f=M('iml_finance_v1'),c=M('iml_coach_v1'),rows=S.tables.gameplayers.rows;
+  const st=(l,v)=>`<div class="stat"><span>${l}</span><b>${esc(v)}</b></div>`;
+  const ut=rows.map((r,i)=>(P(i)._iml_contract||{}).until).filter(x=>x!=null);
+  return `
+  <div class="card"><h2>Klub</h2><div class="grid">
+   ${st('Klub',s.team_name)}${st('Liga',s.league_name)}${st('Musim',s.season)}${st('Putaran',s.round+' / '+s.rounds)}
+   ${st('Peringkat',s.rank)}${st('Poin',s.points)}${st('M / S / K',s.won+' / '+s.drawn+' / '+s.lost)}${st('Tanggal game',s.date)}
+   ${st('Jumlah pemain',rows.length)}
+  </div></div>
+  <div class="card"><h2>Tindakan cepat</h2>
+   <div class="grid w2">
+    <div class="stat"><span>Dana klub (budget)</span><b>€${nf(f.budget)}</b><div class="row" style="margin-top:8px"><button class="sm" data-act="budget" data-v="1e9">+€1 M</button><button class="sm" data-act="budget" data-v="1e10">+€10 M</button></div></div>
+    <div class="stat"><span>Saldo pelatih</span><b>€${nf(c.wallet.balance_eur)}</b><div class="row" style="margin-top:8px"><button class="sm" data-act="wallet" data-v="1e9">+€1 M</button></div></div>
+   </div>
+   <div class="row" style="margin-top:12px">
+    <button data-act="healall">Pulihkan semua pemain</button>
+    <button data-act="boostall">Naikkan kemampuan semua…</button>
+    <button data-act="contractall">Perpanjang semua kontrak…</button>
+   </div>
+   <p class="hint">Kontrak pemain berakhir pada nilai ${Math.min(...ut)}–${Math.max(...ut)} (nilai mentah game).</p>
+  </div>
+  <div class="card"><h2>Catatan</h2><p class="hint" style="margin:0">Perubahan baru masuk ke file saat Anda menekan <b>Simpan</b>. Tombol itu menghasilkan file baru <code>-edited.imlsave</code>; file asli tidak diubah. Simpan cadangan sebelum menimpa save di game.</p></div>`;
+}
+
+/* ---------- Pemain ---------- */
+function getHealth(){try{return M('iml_health_v1').cards||{}}catch(e){return {}}}
+function vPlayers(){
+  const rows=S.tables.gameplayers.rows,H=getHealth();
+  let list=rows.map((r,i)=>({i,p:P(i),n:pname(i),f:info(i)}));
+  if(q)list=list.filter(x=>(x.n+' '+mainPos(x.i)+' '+(x.f.nat||'')+' '+natName(x.p._nation_id)+' '+psName(PS1,(x.p.play_style||[0])[0])+' '+(x.p._skills||[]).map(skName).join(' ')+' '+rows[x.i][0]).toLowerCase().includes(q.toLowerCase()));
+  const key={ovr:x=>-x.p._overall,ca:x=>-((x.p._iml_ca||{}).ca||0),wage:x=>-((x.p._iml_contract||{}).wage||0),goal:x=>-(x.p.goal||0),name:x=>x.n}[sortBy];
+  list.sort((a,b)=>{const A=key(a),B=key(b);return A<B?-1:A>B?1:0});
+  const gN={};rows.forEach((r,i)=>{const n=info(i).name;if(n){const k=nz(n);gN[k]=(gN[k]||0)+1}});
+  const dupN=Object.values(gN).filter(c=>c>1).reduce((a,c)=>a+c-1,0);
+  const item=({i,p,n,f})=>{const h=H[String(rows[i][0])]||{};
+    return `<div class="pl" data-open="${i}">${thumb(i)}<div class="ovr">${p._overall}</div>
+     <div class="mid"><div class="nm">${esc(n)}</div>
+      <div class="sub"><span class="pos">${mainPos(i)}</span>${' · '+esc(natName(p._nation_id))} · Lv ${p.level_info.level} ${cardType(i)?'<span class="tag type">'+esc(cardType(i))+'</span>':''}${h.injury?'<span class="tag bad">cedera</span>':''}${h.fatigue?'<span class="tag">lelah '+h.fatigue+'</span>':''}</div></div>
+     <div class="r">${esc(psName(PS1,(p.play_style||[0])[0]))}<br>CA ${(p._iml_ca||{}).ca??'-'}<br>${p.goal||0} gol · ${p.assist||0} ast</div></div>`};
+  return `
+  ${dupN?`<div class="card"><p class="warn" style="margin:0 0 8px">${dupN} kartu bernama sama (ganda).</p><button class="danger" data-act="dedupe">Hapus ganda (simpan OVR tertinggi)</button></div>`:''}
+  <div class="row" style="margin-bottom:12px"><input class="grow" id="q" placeholder="Cari nama, posisi, negara, ID…" value="${esc(q)}">
+   <button class="pri" data-act="addPlayer">+ Tambah</button>
+   <select id="sortBy" style="width:auto">${[['ovr','OVR'],['ca','CA'],['wage','Gaji'],['goal','Gol'],['name','Nama']].map(([k,l])=>`<option value="${k}"${k===sortBy?' selected':''}>Urut: ${l}</option>`).join('')}</select></div>
+  ${(()=>{const G=squadGroups();if(!G.has)return list.map(item).join('')||'<p class="hint">Tidak ada hasil.</p>';
+    return [['Starters','Kosong.'],['Substitutes','Kosong.'],['Reserves','Tidak ada pemain reserve.']].map(([t,e],g)=>{const L=list.filter(x=>G.grp(cardOf(x.i))===g);return secH(t,L.length)+(L.map(item).join('')||'<p class="hint">'+e+'</p>')}).join('')})()}
+<details><summary>Impor jenis kartu &amp; gambar (massal)</summary><div>
+   <p class="hint">Satu pemain per baris: <b>ID | jenis kartu | URL gambar</b> (dipisah tanda |). Jenis atau gambar boleh dikosongkan.</p>
+   <textarea id="cardImport" style="min-height:120px" placeholder="89138556575063 | Big Time | https://…/messi.png"></textarea>
+   <div class="row" style="margin-top:8px"><button class="pri" data-act="cardImport">Terapkan</button><button data-act="cardExport">Salin daftar</button></div></div></details>
+  <details><summary>Sinkron nama dengan pesdb.net</summary><div>
+   <p class="hint">ID tiap kartu di save ini berformat sama dengan ID di pesdb.net. Nama otomatis diambil dari data di dalam save. Untuk yang tidak ditemukan atau berbeda, tempel daftar <b>ID, lalu nama</b> (satu per baris, dipisah spasi, tab, atau koma).</p>
+   <textarea id="nameImport" style="min-height:120px" placeholder="88033407833768, Nama Pemain"></textarea>
+   <div class="row" style="margin-top:8px"><button class="pri" data-act="nameImport">Terapkan nama</button><button data-act="nameExport">Salin daftar ID &amp; nama</button><button class="danger" data-act="nameClear">Hapus nama manual</button></div>
+   <p class="hint">Nama manual tersimpan di browser ini saja dan hanya tampil di editor; save tidak diubah.</p></div></details>
+  <p class="hint">${rows.length} kartu pemain.</p>`;
+}
+
+function fld(path,label,p,min,max){return `<div><label>${label}</label><input type="number" inputmode="decimal" data-pf="${path}" value="${esc(getBy(p,path))}"${min!=null?` min="${min}"`:''}${max!=null?` max="${max}"`:''}></div>`}
+function pfld(idx,label,p,min,max){return `<div><label>${label}</label><input type="number" inputmode="numeric" data-pp="${idx}" value="${p.parameters[idx]}"${min!=null?` min="${min}"`:''}${max!=null?` max="${max}"`:''}></div>`}
+function wfld(key,label,rec,type){return `<div><label>${label}</label><input ${type||'type="number" inputmode="decimal"'} data-wf="${key}" value="${esc(rec[key]==null?'':rec[key])}"></div>`}
+function sqNumber(i){const e=SQ().squad_data.player_list.find(x=>String(x.gameplayer_id.id)===cardOf(i));return e?e.uniform_number:null}
+
+function openPlayer(i){
+  curIdx=i;const p=P(i),r=S.tables.gameplayers.rows[i],f=info(i),w=f.w;
+  const h=getHealth()[String(r[0])]||{fatigue:0,injury:null};
+  const pr=p.parameters,base=p._careerplan_base_parameters||[];
+  const grp=(a,b,title,open)=>{let s='';for(let k=a;k<=Math.min(b,pr.length-1);k++){
+    s+=`<div class="${base[k]!==undefined&&base[k]!==pr[k]?'mod':''}"><label>${esc(ABN[k]||'#'+k)}</label><input type="number" inputmode="numeric" data-pp="${k}" value="${pr[k]}"></div>`}
+    return `<details${open?' open':''}><summary>${title}</summary><div><div class="pgrid">${s}</div></div></details>`};
+  const num_=sqNumber(i);
+  $('#sheet').hidden=false;$('#sheet').scrollTop=0;document.body.style.overflow='hidden';
+  $('#sheet').innerHTML=`
+  <div class="bar"><button data-act="closeP">‹ Kembali</button><h3>${esc(pname(i))}</h3></div>
+  <div class="body">
+   <div class="card"><h2>Kartu</h2><div class="cbig">${thumb(i)}<div style="flex:1;min-width:0">
+    <div style="font-size:18px;font-weight:700">${esc(pname(i))}</div>
+    <div class="hint">OVR ${p._overall} · ${POS[pr[0]]||'?'} · Rarity #${esc(p.default_rarity)}</div>
+    <div style="margin-top:6px">${cardType(i)?'<span class="tag type">'+esc(cardType(i))+'</span>':'<span class="hint">Jenis kartu belum diisi</span>'}</div></div></div>
+    <label style="margin-top:12px">Jenis kartu (mis. Big Time, Highlight, Standard)</label><input data-ctype="1" value="${esc((ov[cardOf(i)]||{}).type||cardType(i)||'')}">
+    <label style="margin-top:8px">URL gambar kartu</label><input data-cimg="1" value="${esc((ov[cardOf(i)]||{}).img||'')}" placeholder="https://…/gambar.png">
+    <p class="hint">Kalau kosong, gambar diambil otomatis dari pesdb.net memakai ID kartu (butuh internet). Jenis kartu otomatis hanya dugaan dari pola ID; isi manual jika salah. Semua ini hanya tampilan editor, tidak masuk ke file save.</p></div>
+   <div class="card"><h2>Identitas &amp; pesdb.net</h2>
+    <label>Nama (tampilan editor)</label><input data-name="1" value="${esc(f.name||'')}" placeholder="Pemain #${cardOf(i).slice(-6)}">
+    <div class="kv" style="margin-top:10px"><span>ID kartu (= ID pesdb.net)</span><b>${r[0]}</b></div>
+    <div class="kv"><span>Serial</span><b>${r[1]}</b></div>
+    <div class="row" style="margin-top:10px"><button class="sm" data-act="copyId">Salin ID</button><a class="link" style="padding:6px 10px;font-size:13px" target="_blank" rel="noopener" href="https://pesdb.net/efootball/players/${esc((pname(i)||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))}-${r[0]}">Coba buka di pesdb.net</a></div>
+    <p class="hint">Tautan pesdb memakai ID kartu; formatnya belum saya uji, jadi kalau halamannya tidak terbuka, cari nama pemain di pesdb.net lalu cocokkan ID di akhir URL-nya.</p></div>
+   <div class="card"><h2>Profil</h2><div class="grid">
+    <div><label>Posisi utama (#0)</label><select data-pp="0">${POSN.map((t,k)=>`<option value="${k}"${pr[0]===k?' selected':''}>${t}</option>`).join('')}</select></div>
+    ${pfld(47,'Tinggi cm (#47)',p,100,230)}${pfld(48,'Berat kg (#48)',p,40,150)}${pfld(33,'Form (#33, dugaan 1–3)',p,0,8)}
+    <div><label>No. punggung (skuad)</label><input type="number" data-sqnum="1" value="${num_==null?'':num_}" ${num_==null?'disabled':''} min="1" max="99"></div>
+   </div>
+   <p class="hint">Umur disimpan sebagai tanggal lahir pada rekam pemain dunia; jika kartu pemain sudah berevolusi, tautan ke kartu aktif juga diselaraskan. Perhitungan memakai tanggal game (${esc(gdate())}). Jika rekam dunia belum ada, editor akan mencoba membuatnya dari data pemain lain.</p></div>
+   <div class="card"><h2>Data utama</h2><div class="grid">
+    ${fld('_overall','Overall (OVR)',p,0)}${fld('level_info.level','Level',p,1)}${fld('level_info.level_limit','Batas level',p,1)}
+    ${fld('_iml_ca.ca','CA',p,0)}${fld('_iml_ca.pa','PA (potensi)',p,0)}
+    ${fld('_iml_contract.wage','Gaji mingguan (rb €)',p,0)}${fld('_iml_contract.until','Kontrak sampai',p)}
+    ${fld('games','Pertandingan',p,0)}${fld('goal','Gol',p,0)}${fld('assist','Assist',p,0)}${fld('red_card','Kartu merah',p,0)}
+    ${fld('_iml_years','Tahun tercatat (_iml_years)',p,0)}
+   </div><p class="hint">OVR/CA yang diubah di sini bisa saja dihitung ulang oleh game dari atribut. Kalau ingin efek nyata, naikkan juga atribut di bawah.</p></div>
+   ${w?`<div class="card"><h2>Data dunia (rekam di ${esc(w.k)})</h2><div class="grid">
+    ${wfld('pos','Posisi',w.rec,'type="text"')}${wfld('nat','Negara',w.rec,'type="text"')}${wfld('club','ID klub (0 = bebas)',w.rec)}${wfld('status','Status',w.rec,'type="text"')}
+    ${wfld('ovr','OVR dunia',w.rec)}${wfld('ca','CA dunia',w.rec)}${wfld('pa','PA dunia',w.rec)}${wfld('value','Nilai pasar (jt €)',w.rec)}
+    ${wfld('wage','Gaji dunia (rb €)',w.rec)}${wfld('until','Kontrak dunia sampai',w.rec)}${wfld('shirt','Nomor dunia',w.rec)}</div>
+    <p class="hint">Mengubah klub/status bisa memengaruhi transfer. Ubah dengan hati-hati.</p></div>`:''}
+   <div class="card"><h2>Identitas kartu</h2><div class="grid">
+    <div><label>Negara</label><select data-pf="_nation_id">${opts(NAT,p._nation_id,'Negara')}</select></div>${fld('_league_id','ID liga',p)}${fld('initial_base_team_id','ID klub asal',p)}${fld('default_rarity','Rarity',p)}</div></div>
+   <div class="card"><h2>Kondisi</h2><div class="grid">
+    <div><label>Kelelahan</label><input type="number" data-hf="fatigue" value="${h.fatigue||0}" min="0"></div>
+    <div><label>Cedera</label><input value="${h.injury?esc(JSON.stringify(h.injury)):'tidak ada'}" disabled></div></div>
+    <div class="row" style="margin-top:10px"><button data-act="healone">Pulihkan pemain ini</button></div></div>
+   <div class="card"><h2>Hapus pemain</h2><button class="danger" data-act="delPlayer" data-i="${i}">Hapus pemain ini dari save</button><p class="hint">Dihapus dari tabel pemain, skuad, rekam dunia, keuangan, dan kondisi. Jika dia starter, cek ulang formasi di game.</p></div>
+   <div class="card"><h2>Gaya bermain</h2><div class="grid">
+    <div><label>Gaya 1 (#61)</label><select data-ps="0">${opts(PS1,(p.play_style||[0,0])[0],'Gaya')}</select></div>
+    <div><label>Gaya 2 (#62)</label><select data-ps="1">${opts(PS2,(p.play_style||[0,0])[1],'Gaya')}</select></div></div>
+    <p class="hint">Gaya 1 = gaya menyerang, Gaya 2 = gaya bertahan.</p></div>
+   <div class="card"><h2>Skill khusus</h2><div class="chips" id="chips">${(p._skills||[]).map((s,k)=>`<span class="chip" data-rmskill="${k}">${esc(skName(s))}</span>`).join('')||'<span class="hint">Tidak ada</span>'}</div>
+    <p class="hint">Ketuk skill untuk menghapus. Grup "kunci dugaan" belum pernah muncul di save ini; nama kuncinya saya tebak dari nama pesdb, jadi game bisa saja mengabaikannya.</p>
+    <div class="row" style="margin-top:10px"><select class="grow" id="newSkill"><option value="">Pilih skill…</option><optgroup label="Skill yang ada di save">${Object.keys(SKN).filter(k=>!UNV.has(k)).sort((a,b)=>SKN[a].localeCompare(SKN[b])).map(k=>{const own=(p._skills||[]).includes(k);return `<option value="${k}"${own?' disabled':''}>${esc(SKN[k])}${own?' (sudah dimiliki)':''}</option>`}).join('')}</optgroup><optgroup label="Skill pesdb lain (kunci dugaan)">${[...UNV].sort((a,b)=>SKN[a].localeCompare(SKN[b])).map(k=>{const own=(p._skills||[]).includes(k);return `<option value="${k}"${own?' disabled':''}>${esc(SKN[k])}${own?' (sudah dimiliki)':''}</option>`}).join('')}</optgroup></select><button data-act="addSkill">Tambah</button></div></div>
+   <div class="card"><h2>Atribut cepat</h2>
+    <div class="row"><input type="number" id="bt" value="99" style="width:90px"><button class="pri" data-act="boostone">Naikkan atribut (#14–40) ke nilai ini</button></div>
+    <label style="margin-top:10px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="incBase" style="width:auto"> Sertakan slot bernilai 40 (kemungkinan statistik kiper)</label>
+    <label style="margin-top:6px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="syncBase" style="width:auto" ${syncBase?'checked':''}> Sinkronkan juga <code>_careerplan_base_parameters</code></label></div>
+   <p class="hint">Nama atribut disimpulkan dengan mencocokkan angka di save dengan statistik kartu pesdb.net, bukan dibaca dari save. Kelompok bertahan, kiper, Heading, Finishing, Dribbling, dan Low Pass cukup meyakinkan. Sisanya (terutama kekuatan fisik dan Ball Control/Tight Possession) masih dugaan. Kotak berbingkai kuning = berbeda dari nilai dasar careerplan.</p>
+   ${grp(0,13,'Kecocokan posisi (lain-lain)')}${grp(14,40,'Kemampuan (atribut)',true)}${grp(41,60,'Profil fisik & lain (#41–60)')}${grp(61,146,'Lain-lain (#61–146)')}
+  </div>`;
+}
+function closePlayer(){$('#sheet').hidden=true;document.body.style.overflow='';curIdx=null;render()}
+function updateParamInputs(){document.querySelectorAll('[data-pp]').forEach(e=>{if(e.tagName==='INPUT')e.value=P(curIdx).parameters[+e.dataset.pp]})}
+
+/* ---------- Skuad & latihan ---------- */
+// pemisah skuad (masuk 'order' susunan pemain) vs cadangan (tidak masuk order / ada di daftar reserve)
+function squadGroups(){
+  const sq=SQ().squad_data,list=sq.player_list||[];
+  const ord=((((sq.squad_gameplan||{}).match_plan_settings)||{}).order)||[];
+  const pos=new Map(),res=new Set();
+  ord.forEach((v,k)=>{if(typeof v==='number'&&v!==255&&list[v]&&k<23)pos.set(String(list[v].gameplayer_id.id),k)});
+  try{squadArrays().filter(a=>/reserve|bench|sub|cadang|backup|spare/i.test(a.key)).forEach(a=>a.arr.forEach(el=>{
+    const id=el&&typeof el==='object'?(el.gameplayer_id?el.gameplayer_id.id:el.id):el;if(id!=null)res.add(String(id))}))}catch(e){}
+  // 0 = Starters (urutan 1–11), 1 = Substitutes (12–23), 2 = Reserves (di luar urutan)
+  return {has:pos.size>0,grp:c=>(!pos.has(c)||res.has(c))?2:pos.get(c)<11?0:1};
+}
+const secH=(t,n)=>`<div style="margin:16px 0 8px;font-weight:700;font-size:15px;letter-spacing:.3px;color:var(--ac2)">${t} <span class="hint" style="font-weight:400">(${n})</span></div>`;
+function vSquad(){
+  const rows=S.tables.gameplayers.rows,list=SQ().squad_data.player_list;
+  const idxOf={};rows.forEach((r,i)=>idxOf[String(r[0])]=i);
+  const nums=list.map(x=>x.uniform_number),dup=nums.filter((n,k)=>nums.indexOf(n)!==k);
+  const t=M('iml_training_v1').plan||{};
+  const DAYS=['Senin','Selasa','Rabu','Kamis','Jumat'],OPT=['normal','recovery','rest'];
+  return `
+  <div class="card"><h2>Nomor punggung skuad</h2>
+   ${dup.length?`<p class="warn">Ada nomor ganda: ${[...new Set(dup)].join(', ')}</p>`:''}
+   ${list.map((x,k)=>{const i=idxOf[String(x.gameplayer_id.id)];return `<div class="row" style="margin-bottom:8px"><div class="grow"><b>${i!=null?esc(pname(i)):'ID '+x.gameplayer_id.id}</b><div class="hint">${i!=null?POS[P(i).parameters[0]]:''}</div></div><input type="number" style="width:84px" data-sqrow="${k}" value="${x.uniform_number}" min="1" max="99">${i!=null?`<button class="sm danger" data-act="delPlayer" data-i="${i}">Hapus</button>`:''}</div>`}).join('')}</div>
+  <div class="card"><h2>Rencana latihan mingguan</h2>
+   <div class="grid">${(t.days||[]).map((d,k)=>`<div><label>${DAYS[k]||'Hari '+(k+1)}</label><select data-tday="${k}">${[...new Set([...OPT,d])].map(o=>`<option${o===d?' selected':''}>${o}</option>`).join('')}</select></div>`).join('')}
+   <div><label>Fokus</label><input data-tfocus="1" list="focusList" value="${esc(t.focus||'')}"><datalist id="focusList"><option>attack</option><option>defence</option><option>balanced</option></datalist></div></div>
+   <p class="hint">Hanya nilai yang pernah muncul di save ini yang pasti dikenali game (normal, recovery, rest, attack).</p></div>
+  <div class="card"><h2>Struktur skuad (terdeteksi)</h2>
+   <div class="kv"><span>Kunci squad_data</span><b>${esc(Object.keys(SQ().squad_data).join(', '))}</b></div>
+   <div class="kv"><span>player_list</span><b>${list.length} pemain · kunci: ${esc(Object.keys(list[0]||{}).join(', '))}</b></div>
+   ${squadArrays().map(a=>`<div class="kv"><span>${esc(a.path)}</span><b>${a.arr.length}</b></div>`).join('')}
+   <p class="hint">Pemain baru masuk ke daftar cadangan jika ada, kalau tidak ke akhir player_list. Tidak pernah ke line-up.</p></div>`;
+}
+
+/* ---------- Keuangan ---------- */
+function vMoney(){
+  const f=M('iml_finance_v1'),c=M('iml_coach_v1'),w=M('iml_world_v1'),club=(w.clubs||{})[String(S.summary.team)]||{};
+  return `
+  <div class="card"><h2>Dana klub</h2>
+   <div class="stat" style="margin-bottom:10px"><span>Budget saat ini</span><b>€${nf(f.budget)}</b></div>
+   <label>Nilai baru (€)</label><div class="row"><input class="grow" type="number" id="bNew" value="${f.budget}"><button class="pri" data-act="setBudget">Terapkan</button></div>
+   <div class="row" style="margin-top:10px"><button class="sm" data-act="budget" data-v="1e8">+100 jt</button><button class="sm" data-act="budget" data-v="1e9">+1 M</button><button class="sm" data-act="budget" data-v="1e10">+10 M</button><button class="sm" data-act="budget" data-v="-1e8">−100 jt</button></div>
+   <p class="hint">Disimpan di <code>iml_finance_v1.budget</code>. Satuan: euro.</p></div>
+  <div class="card"><h2>Saldo pelatih</h2>
+   <label>Saldo (€)</label><div class="row"><input class="grow" type="number" id="wNew" value="${c.wallet.balance_eur}"><button class="pri" data-act="setWallet">Terapkan</button></div>
+   <p class="hint">Disimpan di <code>iml_coach_v1.wallet.balance_eur</code>. Gaji tahunan total: €${nf(c.wallet.salary_total_eur||0)}.</p></div>
+  <div class="card"><h2>Data klub di dunia (nilai mentah)</h2>
+   <div class="grid w2">
+    <div><label>Anggaran transfer klub</label><input type="number" data-club="budget" value="${club.budget??''}"></div>
+    <div><label>Batas gaji (wage cap)</label><input type="number" data-club="wage_cap" value="${club.wage_cap??''}"></div>
+    <div><label>Total gaji (payroll)</label><input type="number" data-club="payroll" value="${club.payroll??''}"></div></div>
+   <p class="hint">Dari <code>iml_world_v1.clubs[${S.summary.team}]</code>. Satuan tidak dijelaskan di dalam save, jadi ubah bertahap.</p></div>`;
+}
+
+/* ---------- Pelatih ---------- */
+function vCoach(){
+  const c=M('iml_coach_v1'),a=c.attributes||{};
+  const L={coaching:'Melatih',negotiation:'Negosiasi',youth:'Pemuda',management:'Manajemen'};
+  return `<div class="card"><h2>Pelatih</h2>
+   <label>Nama</label><input data-cf="name" value="${esc(c.name)}">
+   <div style="margin-top:14px">${Object.keys(a).map(k=>`<div style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><label style="margin:0">${L[k]||k}</label><b data-cv="${k}">${a[k]}</b></div><input class="range" type="range" min="0" max="100" data-ca="${k}" value="${a[k]}"></div>`).join('')}</div>
+   <div class="row"><button data-act="coachmax">Maksimalkan semua (100)</button></div>
+   <p class="hint">Batas atas 100 hanya dugaan dari nilai awal 90 di save ini.</p></div>
+   <div class="card"><h2>Pelatih lain di pasar</h2><p class="hint" style="margin:0">Tabel <code>coaches</code> (${S.tables.coaches.rows.length} pelatih) bisa diubah lewat tab Lanjutan.</p></div>`;
+}
+
+/* ---------- Pembersihan riwayat lama yang konservatif ---------- */
+/* Hanya mengosongkan kontainer log yang dikenali; tidak menghapus honours/arsip musim. */
+function archiveReport(){
+  const targets=[];
+  const add=(key,path,label,arr)=>{
+    if(Array.isArray(arr)&&arr.length)targets.push({key,path,label,count:arr.length,chars:JSON.stringify(arr).length});
+  };
+  try{
+    const news=M('iml_news_leagues_v1');
+    add('iml_news_leagues_v1','history','Riwayat berita liga',news.history);
+  }catch(e){}
+  for(const key of Object.keys(S.meta)){
+    if(!/^my_league_history(?:_v\d+)?$/i.test(key))continue;
+    try{
+      const value=M(key);
+      if(Array.isArray(value))add(key,'','Riwayat liga/karier',value);
+      else if(value&&typeof value==='object'){
+        for(const prop of ['history','logs','entries']){
+          if(Array.isArray(value[prop]))add(key,prop,'Riwayat liga/karier',value[prop]);
+        }
+      }
+    }catch(e){}
+  }
+  return {
+    targets,
+    count:targets.reduce((n,x)=>n+x.count,0),
+    chars:targets.reduce((n,x)=>n+x.chars,0)
+  };
+}
+function cleanArchive(){
+  const r=archiveReport();
+  if(!r.count){toast('Tidak ada riwayat lama yang aman untuk dibersihkan');return;}
+  const detail=r.targets.map(x=>x.label+' ('+x.count+' item)').join('\n');
+  if(!confirm('Bersihkan riwayat dari musim 1 sampai musim sekarang?\n\n'+detail+
+    '\n\nTrofi, penghargaan, hasil musim, rekor juara, data musim aktif, skuad, pemain, kontrak, dan keuangan tetap dipertahankan.'))return;
+  try{
+    for(const x of r.targets){
+      const value=M(x.key);
+      if(x.path)value[x.path]=[];
+      else meta[x.key]=[];
+      dM(x.key);
+    }
+    refreshBar();
+    toast('Riwayat lama dibersihkan. Trofi dan hasil musim tetap dipertahankan.');
+    render();
+  }catch(e){toast('Gagal membersihkan riwayat: '+e.message,true);}
+}
+/* ---------- Sejarah ---------- */
+function vHist(){
+  const h=M('iml_honors_v1'),ar=archiveReport();
+  return `<div class="card"><h2>Bersihkan riwayat musim 1–sekarang</h2>
+   <div class="grid"><div class="stat"><span>Item riwayat terdeteksi</span><b>${ar.count} item</b></div><div class="stat"><span>Perkiraan teks log</span><b>${nf(ar.chars)} karakter</b></div></div>
+   <p class="hint">Mengosongkan daftar berita/riwayat liga lama yang dikenali saja. Trofi, penghargaan, tabel hasil musim, rekor juara, kalender aktif, transfer aktif, skuad, pemain, kontrak, dan keuangan tidak disentuh. Log yang tidak dikenali dibiarkan agar save tidak rusak.</p>
+   ${ar.targets.length?'<ul>'+ar.targets.map(x=>'<li>'+esc(x.label)+' — '+x.count+' item</li>').join('')+'</ul>':'<p class="hint">Tidak ada daftar riwayat lama yang cocok untuk dibersihkan.</p>'}
+   <button class="danger" data-act="cleanArchive" ${ar.count?'':'disabled'}>Bersihkan riwayat lama</button></div>
+  <div class="card"><h2>Riwayat musim (hanya baca)</h2><div style="overflow-x:auto"><table>
+   <tr><th>Mus</th><th>Peringkat</th><th>Poin</th><th>M-S-K</th><th>Gol</th><th>Top skor</th></tr>
+   ${h.map(x=>`<tr><td>${x.season}</td><td>${x.rank}${x.is_champion?' 🏆':''}</td><td>${x.points}</td><td>${x.won}-${x.drawn}-${x.lost}</td><td>${x.gf}-${x.ga}</td><td>${esc((x.my_scorer||{}).name||'')} (${(x.my_scorer||{}).n??''})</td></tr>`).join('')}</table></div>
+   <p class="hint">Trofi: ${esc([...new Set(h.map(x=>x.trophy).filter(Boolean))].join(' · '))}</p></div>`;
+}
+
+/* ---------- Lanjutan ---------- */
+function advOptions(){return [['summary','Ringkasan (summary)'],...Object.keys(S.meta).map(k=>['m:'+k,'meta · '+k]),...Object.keys(S.tables).map(k=>['t:'+k,'tabel · '+k])]}
+function advValue(k){
+  if(k==='summary')return S.summary;
+  if(k.startsWith('m:')){const key=k.slice(2);try{return M(key)}catch(e){return S.meta[key]}}
+  return S.tables[k.slice(2)];
+}
+function vAdv(){
+  const v=advValue(advKey);let txt=JSON.stringify(v,null,1);const big=txt.length>1500000;
+  return `<div class="card"><h2>Editor JSON mentah</h2>
+   <select id="advSel">${advOptions().map(([k,l])=>`<option value="${esc(k)}"${k===advKey?' selected':''}>${esc(l)}</option>`).join('')}</select>
+   <p class="hint">${nf(txt.length)} karakter. ${big?'<span class="warn">Terlalu besar untuk diedit di sini; hanya bisa diunduh.</span>':'Ubah lalu tekan Terapkan. JSON tidak valid akan ditolak.'}</p>
+   <textarea id="advTxt" spellcheck="false" ${big?'readonly':''}>${esc(big?txt.slice(0,20000)+'\n… (dipotong)':txt)}</textarea>
+   <div class="row" style="margin-top:10px"><button class="pri" data-act="advApply" ${big?'disabled':''}>Terapkan</button><button data-act="advDl">Unduh JSON</button></div></div>`;
+}
+
+
+/* ---------- tambah pemain dari data pesdb.net (tempel) ---------- */
+const NATEN={argentina:144,bolivia:145,brazil:146,chile:147,colombia:148,ecuador:149,paraguay:150,peru:151,uruguay:152,venezuela:153,belgium:197,bosniaandherzegovina:198,bosniaherzegovina:198,bosnia:198,bulgaria:199,croatia:200,cyprus:201,czechrepublic:202,czechia:202,denmark:203,england:204,estonia:205,faroeislands:206,faroe:206,finland:207,france:208,georgia:209,germany:210,gibraltar:211,greece:212,hungary:213,iceland:214,italy:215,latvia:216,liechtenstein:217,lithuania:218,luxembourg:219,northmacedonia:220,macedonia:220,malta:221,moldova:222,montenegro:223,netherlands:224,holland:224,northernireland:225,norway:226,poland:227,portugal:228,republicofireland:229,ireland:229,romania:230,russia:231,scotland:232,serbia:233,slovakia:234,slovenia:235,spain:236,sweden:237,switzerland:238,turkey:239,turkiye:239,ukraine:240,wales:241};
+const LN={get(){try{return JSON.parse(localStorage.getItem('73ml_nat')||'{}')}catch(e){return {}}},set(o){try{localStorage.setItem('73ml_nat',JSON.stringify(o))}catch(e){}}};
+(function(){const L=LN.get();for(const k in L){NATEN[k]=L[k].id;if(!NAT[L[k].id])NAT[L[k].id]=L[k].name}})();
+const nz=t=>String(t).toLowerCase().replace(/[^a-z0-9]/g,'');
+function parsePesdb(t){
+  const r={name:'',card:'',nat:null,ps1:0,ps2:0,skills:[],h:'',w:'',pos:null,attrs:{}};
+  let m=t.match(/players\/([a-z0-9%-]*?)-?(\d{4,16})(?![\d])/i)||t.match(/[?&]id=(\d{4,16})/i);
+  if(m){r.card=m[m.length-1];if(m.length>2&&m[1])r.name=decodeURIComponent(m[1]).split('-').filter(Boolean).map(w=>w[0].toUpperCase()+w.slice(1)).join(' ')}
+  if(!r.card){m=t.match(/(?:Player\s*ID|ID)\D{0,4}(\d{9,16})/i);if(m)r.card=m[1]}
+  if(!r.name){const l=t.split(/\n/).map(x=>x.trim()).filter(Boolean)[0]||'';r.name=l.replace(/\s+-\s+.*$/,'').replace(/^https?:.*$/,'').slice(0,60)}
+  m=t.match(/nationality_id=(\d+)/i);if(m)r.nat=+m[1];
+  if(r.nat==null){
+    // PESDB copy may expose nationality as a label/value pair, a URL parameter,
+    // or a standalone country name. Prefer explicit nationality context.
+    const lines0=t.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    const findCountry=raw=>{const z=nz(raw);let best=null,bestAt=1e9;for(const k in NATEN){const at=z.indexOf(k);if(at>=0&&at<bestAt){bestAt=at;best={id:NATEN[k],name:k}}}return best};
+    let countryMatch=null;
+    for(let i=0;i<lines0.length;i++){
+      if(/nationality|country|negara/i.test(lines0[i])){
+        countryMatch=findCountry(lines0[i]+' '+(lines0[i+1]||''));
+        if(countryMatch)break;
+      }
+    }
+    if(!countryMatch){
+      for(const line of lines0){const hit=findCountry(line);if(hit&&line.length<48){countryMatch=hit;break}}
+    }
+    if(countryMatch){r.nat=countryMatch.id;r.country=NAT[countryMatch.id]||countryMatch.name}
+  }
+  if(r.nat!=null&&!r.country)r.country=NAT[r.nat]||'';
+  const pick=(map,txt)=>{let best=0,bi=1e9;for(const k in map){if(+k===0)continue;const i=txt.indexOf(nz(map[k]));if(i>=0&&i<bi){bi=i;best=+k}}return best};
+  const nt=nz(t);r.ps1=pick(PS1,nt);r.ps2=pick(PS2,nt);
+  const si=t.search(/Player\s*Skills|Skills/i),sk=nz(si>=0?t.slice(si):t);
+  r.skills=Object.keys(SKN).filter(k=>sk.includes(nz(SKN[k])));
+  m=t.match(/(\d{3})\s*cm/i);if(m)r.h=m[1];m=t.match(/(\d{2,3})\s*kg/i);if(m)r.w=m[1];
+  m=t.match(/Position\W+(GK|CB|LB|RB|DMF|CMF|LMF|RMF|AMF|LWF|RWF|SS|CF)\b/);if(m)r.pos=POS.indexOf(m[1]);
+  // Baca nilai atribut PESDB dari teks salinan halaman (label diikuti angka).
+  const lines=t.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  for(const [idx,labels] of Object.entries(PESDB_ATTRS)){
+    let val=null;
+    for(const label of labels){
+      const escaped=label.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+      const re=new RegExp('(?:^|\\b)'+escaped+'\\s*[:：]?\\s*(?:\\n|\\s){0,12}(\\d{1,3})(?!\\d)','i');
+      const mm=t.match(re);
+      if(mm){const n=+mm[1];if(n>=0&&n<=120)val=n;}
+      if(val==null){for(let j=0;j<lines.length;j++)if(nz(lines[j])===nz(label)&&lines[j+1]){const m2=lines[j+1].match(/^(\\d{1,3})$/);if(m2){val=+m2[1];break}}}
+      if(val!=null)break;
+    }
+    if(val!=null)r.attrs[idx]=val;
+  }
+
+  if(r.nat==null){const c=CAT.find(x=>x.card===r.card);if(c)r.nat=c.nat}
+  return r;
+}
+
+/* katalog kartu: data dibaca dari halaman pemain pesdb.net */
+const CAT=[
+ {name:'Lionel Messi',card:'89138556575063',label:'Big Time Argentina 15 Jul \'26',nat:144,ps1:13,ps2:0,pos:11,h:170,w:67,sk:['Double Touch','Momentum Dribbling','Magnetic Feet','Long-range Curler','First-time Shot','One-touch Pass','Through Passing','Pinpoint Crossing','Edged Crossing','Captaincy']},
+ {name:'Lionel Messi',card:'105879802223959',label:'Highlight World Player of the Year 2026',nat:144,ps1:5,ps2:26,pos:11,sk:['Double Touch','Long-range Curler','Chip Shot Control','Dipping Shot','Long-range Shooting','First-time Shot','One-touch Pass','Through Passing','Penalty Specialist','Captaincy']},
+ {name:'Cristiano Ronaldo',card:'89135066911146',label:'Big Time 8 Jun \'25',nat:228,ps1:1,ps2:0,pos:12,sk:['Heading','Bullet Header','Long-range Curler','Long-range Shooting','Acrobatic Finishing','First-time Shot','Phenomenal Finishing','Aerial Superiority','Captaincy','Fighting Spirit']},
+ {name:'Erling Haaland',card:'89138556701095',label:'Big Time Norway 5 Jul \'26',nat:226,ps1:3,ps2:0,pos:12,sk:['Heading','Bullet Header','Long-range Curler','Dipping Shot','Long-range Shooting','First-time Shot','Phenomenal Finishing','Track Back','Aerial Superiority','Fighting Spirit']},
+ {name:'Neymar Jr',card:'89133993205152',label:'Big Time 11 Jan \'15',nat:146,ps1:4,ps2:0,sk:['Scissors Feint','Double Touch','Flip Flap','Cut Behind & Turn','Sole Control','Acceleration Burst','Long-range Curler','First-time Shot','Through Passing','Gamesmanship']},
+ {name:'Kevin De Bruyne',card:'44379',label:'Standard',nat:197,ps1:14,ps2:0,sk:['Cut Behind & Turn','Sole Control','Long-range Shooting','One-touch Pass','Through Passing','Weighted Pass','Pinpoint Crossing','Outside Curler','Low Lofted Pass','Captaincy']},
+ {name:'Alessandro Bastoni',card:'114662',label:'Standard',nat:215,ps1:10,ps2:0,sk:['One-touch Pass','Weighted Pass','Low Lofted Pass','Man Marking','Interception','Blocker','Aerial Superiority','Sliding Tackle','Fighting Spirit']},
+ {name:'John Stones',card:'105702366427817',label:'Highlight Continental Tournaments \'24',nat:204,ps1:15,ps2:0,sk:['Weighted Pass','Low Lofted Pass','Interception','Sliding Tackle']},
+ {name:'Fermín López',card:'161548',label:'Standard',nat:236,ps1:6,ps2:0,sk:['Scissors Feint','Cut Behind & Turn','Sole Control','Rising Shot','Long-range Shooting','Heel Trick','First-time Shot','Through Passing','Track Back','Fighting Spirit']}
+];
+const skKeys=names=>names.map(n=>Object.keys(SKN).find(k=>nz(SKN[k])===nz(n))).filter(Boolean);
+const catRec=c=>({type:c.label,name:c.name,card:c.card,nat:c.nat,ps1:c.ps1,ps2:c.ps2,skills:skKeys(c.sk),h:c.h||'',w:c.w||'',pos:c.pos==null?null:c.pos});
+function cardView(r){
+  return `<div class="card" style="border-color:var(--ac2);background:linear-gradient(160deg,#1b2d52,#18233b)"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><div style="font-size:18px;font-weight:700">${esc(r.name||'Nama pemain')}</div><div class="hint">${r.type?esc(r.type)+' · ':''}${esc(natName(r.nat==null?0:r.nat))} · ${r.pos==null?'posisi ikut template':POS[r.pos]} · ID ${esc(r.card||'-')}</div></div><div class="pos" style="font-size:20px">${r.pos==null?'':POS[r.pos]}</div></div>
+   <div style="margin-top:8px"><span class="tag">${esc(psName(PS1,r.ps1))}</span><span class="tag">${esc(psName(PS2,r.ps2))}</span></div>
+   <div class="chips" style="margin-top:8px;gap:5px">${r.skills.map(k=>`<span class="tag" style="margin:0">${esc(skName(k))}${UNV.has(k)?' *':''}</span>`).join('')||'<span class="hint">Belum ada skill</span>'}</div></div>`;
+}
+function openAdd(r){
+  const rows=S.tables.gameplayers.rows;
+  r=r||{name:'',card:'',nat:null,ps1:0,ps2:0,skills:[],h:'',w:'',pos:null,attrs:{}};r.attrs=r.attrs||{};
+  const tpl=addState&&addState.tpl!=null?addState.tpl:0;
+  addState={tpl,r};
+  $('#sheet').hidden=false;$('#sheet').scrollTop=0;document.body.style.overflow='hidden';
+  $('#sheet').innerHTML=`
+  <div class="bar"><button data-act="closeP">‹ Kembali</button><h3>Tambah pemain</h3></div>
+  <div class="body">
+   ${r.card||r.name?cardView(r):''}
+   <div class="card"><h2>Katalog kartu (dari pesdb.net)</h2>
+    <p class="hint">Ketuk kartu untuk mengisi form lengkap dengan skill aslinya. Jika nama sama dengan pemain di skuad, kartu lama otomatis diganti (bukan dobel).</p>
+    ${CAT.map((c,k)=>`<div class="pl" data-act="addPick" data-k="${k}"><div class="ovr" style="font-size:12px">${esc(POS[c.pos]||'')||'—'}</div><div class="mid"><div class="nm">${esc(c.name)}</div><div class="sub">${esc(c.label)} · ${esc(natName(c.nat))} · ${esc(psName(PS1,c.ps1))}</div></div><div class="r">${c.sk.length} skill</div></div>`).join('')}</div>
+   <div class="card"><h2>Atau tempel data pesdb.net</h2>
+    <p class="hint">Buka halaman pemain di pesdb.net, salin seluruh teks halaman (atau minimal alamat/URL-nya), lalu tempel di sini. Editor tidak bisa membuka pesdb.net sendiri.</p>
+    <textarea id="addTxt" style="min-height:130px" placeholder="https://pesdb.net/efootball/players/lionel-messi-89138556575063&#10;…teks halaman…"></textarea>
+    <div class="row" style="margin-top:8px"><button class="pri" data-act="addParse">Baca data</button></div></div>
+   <div class="card"><h2>Periksa &amp; sesuaikan</h2><div class="grid">
+    <div><label>Nama</label><input id="aName" value="${esc(r.name)}"></div>
+    <div><label>ID kartu (angka di akhir URL pesdb)</label><input id="aCard" inputmode="numeric" value="${esc(r.card)}"></div>
+    <div><label>Negara${r.country?' (pesdb: '+esc(r.country)+')':''}</label><select id="aNat">${opts(NAT,r.nat==null?(S.tables.gameplayers.rows.length?P(tpl)._nation_id:0):r.nat,'Negara')}</select></div>
+    ${r.country?`<div><label>ID negara "${esc(r.country)}" (isi sekali, diingat)</label><input id="aNatId" inputmode="numeric" placeholder="mis. 208"></div>`:''}
+    <div><label>Gaya bermain mengikuti</label><select id="aPsMode"><option value="tpl" selected>Template (base card)</option><option value="pesdb">Kartu pesdb (pilihan di bawah)</option></select></div>
+    <div><label>Gaya menyerang (pesdb)</label><select id="aPs1">${opts(PS1,r.ps1,'Gaya')}</select></div>
+    <div><label>Gaya bertahan (pesdb)</label><select id="aPs2">${opts(PS2,r.ps2,'Gaya')}</select></div>
+    <div><label>Posisi utama</label><select id="aPos">${POSN.map((t,k)=>`<option value="${k}"${(r.pos==null?P(tpl).parameters[0]:r.pos)===k?' selected':''}>${t}</option>`).join('')}</select></div>
+    <div><label>Jenis kartu</label><input id="aType" value="${esc(r.type||'')}" placeholder="mis. Big Time"></div>
+    <div><label>URL gambar kartu</label><input id="aImg" placeholder="https://…"></div>
+    <div><label>Tinggi cm</label><input id="aH" inputmode="numeric" value="${esc(r.h)}" placeholder="ikut template"></div>
+    <div><label>Berat kg</label><input id="aW" inputmode="numeric" value="${esc(r.w)}" placeholder="ikut template"></div>
+   </div>
+   <div style="margin-top:14px"><h3>Opsi atribut PESDB</h3>
+    <label>Asal atribut</label><select id="aAttrMode"><option value="tpl" selected>Gunakan atribut template</option><option value="pesdb">Gunakan atribut PESDB yang terbaca (${Object.keys(r.attrs).length}/26)</option><option value="manual">Atur manual di bawah</option></select>
+    <p class="hint" id="aAttrHelp">PESDB terbaca ${Object.keys(r.attrs).length}/26. Mode PESDB tetap bisa dipilih; jika 0/26, tidak ada angka PESDB yang akan diterapkan. Mode manual memakai angka yang kamu isi pada kolom di bawah. Kolom kosong tetap mengikuti template.</p>
+    <div class="grid">${Object.entries(PESDB_ATTRS).map(([idx,labels])=>`<div><label>${esc(ABN[idx])}</label><input type="number" min="0" max="120" inputmode="numeric" data-aattr="${idx}" value="${r.attrs[idx]??''}" placeholder="${r.attrs[idx]==null?'ikut template':'PESDB'}"></div>`).join('')}</div>
+   </div>
+   <label style="margin-top:12px">Skill</label>
+   <div class="chips" id="aSk" style="gap:8px">${Object.keys(SKN).sort((a,b)=>SKN[a].localeCompare(SKN[b])).map(k=>`<label style="display:inline-flex;gap:5px;align-items:center;margin:0;font-size:12.5px;background:#223457;border-radius:99px;padding:4px 10px;color:var(--tx)"><input type="checkbox" style="width:auto" value="${k}"${r.skills.includes(k)?' checked':''}>${esc(SKN[k])}${UNV.has(k)?' *':''}</label>`).join('')}</div>
+   <p class="hint">Tanda * = kunci dugaan (belum pernah muncul di save ini).</p></div>
+   <div class="card"><h2>Template &amp; buat</h2>
+    <label>Template (atribut, kontrak, level diambil dari sini)</label>
+    <select id="aTpl">${rows.map((x,i)=>`<option value="${i}"${i===tpl?' selected':''}>${esc(pname(i))} · ${POS[P(i).parameters[0]]} · OVR ${P(i)._overall}</option>`).join('')}</select>
+    <label style="margin-top:10px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="aSquad" style="width:auto" checked> Masukkan ke skuad (nomor punggung otomatis)</label>
+    <label style="margin-top:6px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="aBench" style="width:auto" checked> Sebagai cadangan (bukan line-up 23 pemain)</label>
+    <p class="hint warn">Atribut dapat memakai angka PESDB yang terbaca atau nilai template. Nilai PESDB yang kosong tetap memakai template; OVR mengikuti perhitungan game. Pemain baru belum punya rekam dunia di save, jadi belum pernah saya uji di game. Simpan cadangan save dulu.</p>
+    <div class="row" style="margin-top:10px"><button class="pri" data-act="addCreate">Buat pemain</button></div></div>
+  </div>`;
+}
+function nextSerial(rows){
+  let mx=0n;
+  for(const r of rows){try{const v=r[1],b=BigInt(v&&typeof v==='object'?v.rawJSON:String(v));if(b>mx)mx=b}catch(e){}}
+  const n=mx+1n;
+  return(n<=BigInt(Number.MAX_SAFE_INTEGER)||!Core.RAW_OK)?Number(n):JSON.rawJSON(n.toString());
+}
+function refTo(el,card){
+  if(el==null)return false;const t=typeof el;
+  if(t==='number'||t==='string')return card.length>=5&&String(el)===card;
+  if(t==='object'){const g=el.gameplayer_id;
+    if(g&&typeof g==='object'&&String(g.id)===card)return true;
+    if(el.id!=null&&'serial' in el&&String(el.id)===card)return true}
+  return false;
+}
+function purgeRefs(o,card){
+  let n=0;
+  if(Array.isArray(o)){for(let k=o.length-1;k>=0;k--){if(refTo(o[k],card)){o.splice(k,1);n++}else if(o[k]&&typeof o[k]==='object')n+=purgeRefs(o[k],card)}}
+  else if(o&&typeof o==='object'){for(const k in o)if(o[k]&&typeof o[k]==='object')n+=purgeRefs(o[k],card)}
+  return n;
+}
+function purgeCard(card,keepWorld){
+  const w=wIdx[card];
+  if(w&&!keepWorld){try{const W=M(w.k),rec=W.players[w.pid];
+    rosterWalk(W,rec&&rec.club,a=>{let n=0;for(let j=a.length-1;j>=0;j--)if(String(a[j])===String(w.pid)){a.splice(j,1);n++}return n});
+    delete W.players[w.pid];dM(w.k)}catch(e){console.error(e)}}
+  if(!keepWorld)try{const R=M('iml_finance_v1').relationships.players;let ch=false;
+    for(const pid of Object.keys(R))if(R[pid]&&String(R[pid].card)===card){delete R[pid];ch=true}
+    if(ch)dM('iml_finance_v1')}catch(e){}
+  try{const H=M('iml_health_v1').cards;if(H&&H[card]){delete H[card];dM('iml_health_v1')}}catch(e){}
+  try{if(purgeRefs(SQ().squad_data,card)){sqDirty=true;refreshBar()}}catch(e){console.error(e)}
+  delete wIdx[card];if(ov[card]){delete ov[card];LS.set(ov)}
+}
+function removePlayers(idxs,keepCard){
+  const rows=S.tables.gameplayers.rows;
+  idxs=[...new Set(idxs)].sort((a,b)=>b-a);
+  plDirty.forEach(i=>{if(pl[i])rows[i][2]=JSON.stringify(pl[i])});
+  idxs.forEach(i=>{const c=String(rows[i][0]);purgeCard(c,c===keepCard)});
+  idxs.forEach(i=>rows.splice(i,1));
+  pl={};plDirty=new Set();S._sumDirty=true;curIdx=null;
+  buildWorldIndex();refreshBar();
+}
+// semua array di squad_data (selain player_list) yang berisi rujukan ke pemain
+function squadArrays(){
+  const cards=new Set(S.tables.gameplayers.rows.map(r=>String(r[0])));
+  const isR=el=>{if(el==null)return false;const t=typeof el;
+    if(t==='number'||t==='string'){const s=String(el);return s.length>=5&&cards.has(s)}
+    if(t==='object'){const g=el.gameplayer_id;return !!(g&&typeof g==='object'&&cards.has(String(g.id)))}return false};
+  const out=[];
+  const walk=(o,path,key)=>{
+    if(Array.isArray(o)){if(path!=='player_list'&&o.some(isR))out.push({path,key,arr:o});
+      o.forEach((v,k)=>{if(v&&typeof v==='object')walk(v,path+'['+k+']',key)})}
+    else if(o&&typeof o==='object'){for(const k in o)walk(o[k],path?path+'.'+k:k,k)}
+  };
+  walk(SQ().squad_data,'','');return out;
+}
+function squadAdd(card,serial,keep,bench){
+  const list=SQ().squad_data.player_list,used=new Set(list.map(x=>x.uniform_number));
+  const okKeep=keep&&!used.has(keep);let n=okKeep?keep:1;
+  if(!okKeep)while(used.has(n)&&n<99)n++;
+  list.push({gameplayer_id:{id:card,serial},uniform_number:n});sqDirty=true;
+  if(!bench)return 'skuad';
+  const res=squadArrays().find(a=>/reserve|bench|sub|cadang|backup|spare/i.test(a.key)&&a.arr.length);
+  if(res){const m=res.arr[0];let el;
+    if(m&&typeof m==='object'){el=cloneJ(m);if(el.gameplayer_id)el.gameplayer_id={id:card,serial};else if('id' in el){el.id=card;if('serial' in el)el.serial=serial}}
+    else el=card;
+    res.arr.push(el);return 'cadangan ('+res.path+')'}
+  return 'akhir daftar skuad (di luar line-up)';
+}
+function createPlayer(){
+  const rows=S.tables.gameplayers.rows;
+  const card=Number(($('#aCard').value||'').trim());
+  if(!Number.isSafeInteger(card)||card<1000)return toast('ID kartu tidak valid',true);
+  const name=$('#aName').value.trim(),ti=+$('#aTpl').value,nn=nz(name);
+  // nama / ID kartu sama = ganti kartu lama
+  const dups=[];rows.forEach((x,k)=>{if(String(x[0])===String(card)||(nn&&nz(pname(k))===nn))dups.push(k)});
+  const baseIdx=dups.length?dups[0]:ti;
+  const p=parseExact(JSON.stringify(P(baseIdx)));
+  const rowTpl=rows[baseIdx].slice();
+  const bw=wrec(baseIdx)||(dups.length?null:wrec(ti));
+  const hint=bw?{k:bw.k,pid:bw.pid,rec:cloneJ(bw.rec),keepBorn:dups.length>0}:null;
+  const oldNum=dups.length?sqNumber(dups[0]):null;
+  const keepW=dups.length?wrec(baseIdx):null,keepCard=keepW?String(rows[baseIdx][0]):null,keepRef=keepW?{k:keepW.k,pid:keepW.pid}:null;
+  const serial=nextSerial(rows);
+  p.gameplayer_id={id:card,serial};
+  p._nation_id=+$('#aNat').value;
+  const ni_=$('#aNatId'),cn_=addState&&addState.r.country;
+  if(ni_&&ni_.value.trim()&&Number.isInteger(+ni_.value)){p._nation_id=+ni_.value;
+    if(cn_){const L=LN.get();L[nz(cn_)]={id:p._nation_id,name:cn_};LN.set(L);NATEN[nz(cn_)]=p._nation_id;NAT[p._nation_id]=NAT[p._nation_id]||cn_}}
+  const useTpl=$('#aPsMode').value==='tpl',tps=p.play_style||[p.parameters[61]||0,p.parameters[62]||0];
+  const a=useTpl?tps[0]:+$('#aPs1').value,b=useTpl?tps[1]:+$('#aPs2').value;
+  p.play_style=[a,b];p.parameters[61]=a;p.parameters[62]=b;
+  if(p._careerplan_base_parameters){p._careerplan_base_parameters[61]=a;p._careerplan_base_parameters[62]=b}
+  const pos=+$('#aPos').value;p.parameters[0]=pos;if(p._careerplan_base_parameters)p._careerplan_base_parameters[0]=pos;
+  const h=num($('#aH').value),w=num($('#aW').value);
+  if(h>=100&&h<=230){p.parameters[47]=h;if(p._careerplan_base_parameters)p._careerplan_base_parameters[47]=h}
+  if(w>=40&&w<=150){p.parameters[48]=w;if(p._careerplan_base_parameters)p._careerplan_base_parameters[48]=w}
+  const attrMode=$('#aAttrMode')?.value||'tpl';
+  if(attrMode!=='tpl'){for(const el of document.querySelectorAll('[data-aattr]')){const v=el.value.trim();if(v==='')continue;const ix=+el.dataset.aattr,n=Number(v);if(Number.isFinite(n)&&n>=0&&n<=120){p.parameters[ix]=Math.round(n);if(p._careerplan_base_parameters)p._careerplan_base_parameters[ix]=Math.round(n)}}}
+  p._skills=[...document.querySelectorAll('#aSk input:checked')].map(x=>x.value);
+  p.games=0;p.goal=0;p.assist=0;p.red_card=0;delete p._iml_perm;
+  if(dups.length)removePlayers(dups,keepCard);
+  const row=rowTpl;row[0]=card;row[1]=serial;row[2]=JSON.stringify(p);
+  rows.push(row);const ni=rows.length-1;pl[ni]=p;plDirty.add(ni);
+  {const o=ov[String(card)]=ov[String(card)]||{};if(name)o.name=name;const ty=($('#aType').value||'').trim(),im=($('#aImg').value||'').trim();if(ty)o.type=ty;if(im)o.img=im;LS.set(ov)}
+  let where='';
+  try{
+    if(keepRef){ // ganti kartu: pakai ulang rekam dunia lama (umur, klub, daftar klub tetap)
+      const W=M(keepRef.k),rec=W.players[keepRef.pid];
+      if(rec){syncRec(rec,ni);dM(keepRef.k);
+        try{const r=M('iml_finance_v1').relationships.players[keepRef.pid];if(r){r.card=cardLike(r.card,card);dM('iml_finance_v1')}}catch(e){}
+        wIdx[String(card)]={k:keepRef.k,pid:keepRef.pid}}
+    }else ensureWorld(ni,hint);
+  }catch(e){console.error(e)}
+  if($('#aSquad').checked)where=squadAdd(card,serial,oldNum,$('#aBench').checked);
+  try{const H=M('iml_health_v1').cards;if(H){H[String(card)]={fatigue:0,injury:null};dM('iml_health_v1')}}catch(e){}
+  addState=null;refreshBar();render();openPlayer(ni);
+  toast((dups.length?'Mengganti '+dups.length+' kartu lama: ':'Pemain ditambahkan: ')+(name||card)+(where?' → '+where:''));
+}
+
+/* ---------- ambil jenis kartu & gambar dari pesdb.net (percobaan) ---------- */
+async function pesdbFetch(card){
+  const urls=['https://pesdb.net/efootball/?id='+card,'https://pesdb.net/efootball/players/'+card];
+  let html=null,base=null;
+  for(const u of urls){try{const r=await fetch(u);if(r.ok){html=await r.text();base=u;break}}catch(e){}}
+  if(!html)throw new Error('pesdb.net tidak bisa diakses dari browser (kemungkinan diblokir CORS)');
+  const d=new DOMParser().parseFromString(html,'text/html');
+  let type=null;
+  d.querySelectorAll('tr').forEach(tr=>{if(type)return;const c=tr.querySelectorAll('th,td');
+    if(c.length>1&&/^(card\s*type|type|rarity)\s*:?$/i.test(c[0].textContent.trim()))type=c[c.length-1].textContent.trim().replace(/\s+/g,' ')||null});
+  const srcs=[...d.querySelectorAll('img')].map(x=>x.getAttribute('src')||'').filter(Boolean);
+  let img=srcs.find(x=>x.includes(card))||srcs.find(x=>/player|card|face/i.test(x))||null;
+  if(img){try{img=new URL(img,base).href}catch(e){img=null}}
+  if(!type&&!img)throw new Error('halaman terbuka, tetapi jenis kartu/gambar tidak ditemukan');
+  return {type,img};
+}
+async function pesdbSync(i,force){
+  const c=cardOf(i),o=ov[c]=ov[c]||{};
+  if(!force&&o.type&&o.img)return false;
+  const r=await pesdbFetch(c);
+  if(r.type&&(force||!o.type))o.type=r.type;
+  if(r.img&&(force||!o.img))o.img=r.img;
+  LS.set(ov);return true;
+}
+
+/* ---------- aksi ---------- */
+function ask(msg,def){const v=prompt(msg,def);return v===null?null:num(v)}
+function healOne(i){const h=getHealth(),k=cardOf(i);if(h[k]){h[k].fatigue=0;h[k].injury=null;dM('iml_health_v1')}}
+const act={
+  cleanArchive(){cleanArchive()},
+  addPick(e){const k=+e.dataset.k;addState={tpl:+(($('#aTpl')||{}).value||0)};openAdd(catRec(CAT[k]));$('#sheet').scrollTop=0;toast(CAT[k].name+': periksa lalu buat')},
+  addPlayer(){addState=null;openAdd()},
+  addParse(){const keep=addState?addState.tpl:0;const r=parsePesdb($('#addTxt').value);addState={tpl:+($('#aTpl')||{value:keep}).value};openAdd(r);toast(r.card?'Data dibaca, periksa dulu':'ID kartu tidak ditemukan; isi manual',!r.card)},
+  addCreate:createPlayer,
+  budget(e){const f=M('iml_finance_v1');f.budget=Math.max(0,+(f.budget+num(e.dataset.v)).toFixed(2));dM('iml_finance_v1');render();toast('Budget: €'+nf(f.budget))},
+  wallet(e){const c=M('iml_coach_v1');c.wallet.balance_eur=Math.max(0,c.wallet.balance_eur+num(e.dataset.v));dM('iml_coach_v1');render();toast('Saldo pelatih: €'+nf(c.wallet.balance_eur))},
+  setBudget(){const f=M('iml_finance_v1');f.budget=Math.max(0,num($('#bNew').value));dM('iml_finance_v1');render();toast('Budget diubah')},
+  setWallet(){const c=M('iml_coach_v1');c.wallet.balance_eur=Math.max(0,Math.round(num($('#wNew').value)));dM('iml_coach_v1');render();toast('Saldo pelatih diubah')},
+  healall(){const h=getHealth();let n=0;for(const k in h){if(h[k].fatigue||h[k].injury){h[k].fatigue=0;h[k].injury=null;n++}}dM('iml_health_v1');render();toast(n+' pemain dipulihkan')},
+  boostall(){const t=ask('Naikkan semua atribut kemampuan (#14–40) semua pemain ke minimal:',99);if(t==null)return;
+    let n=0;S.tables.gameplayers.rows.forEach((r,i)=>{const p=P(i);const c=Core.boostAbilities(p.parameters,t,false);if(c){n+=c;if(syncBase)p._careerplan_base_parameters=p.parameters.slice();dP(i)}});
+    render();toast(n+' atribut dinaikkan')},
+  contractall(){const t=ask('Set kontrak semua pemain berakhir pada nilai (mis. 60):',60);if(t==null)return;
+    S.tables.gameplayers.rows.forEach((r,i)=>{const p=P(i);if(p._iml_contract&&p._iml_contract.until<t){p._iml_contract.until=t;dP(i)}});render();toast('Kontrak diperpanjang')},
+  closeP:closePlayer,
+  cardImport(){const cards=new Set(S.tables.gameplayers.rows.map(r=>String(r[0])));let n=0;
+    for(const l of $('#cardImport').value.split(/\n+/)){const m=l.trim().match(/^(\d{5,})\s*[|\t]\s*([^|\t]*?)\s*(?:[|\t]\s*(\S+))?\s*$/);
+      if(m&&cards.has(m[1])){const o=ov[m[1]]=ov[m[1]]||{};if(m[2])o.type=m[2];if(m[3])o.img=m[3];n++}}
+    LS.set(ov);render();toast(n+' kartu diperbarui')},
+  cardExport(){const t=S.tables.gameplayers.rows.map((r,i)=>{const o=ov[String(r[0])]||{};return r[0]+' | '+(o.type||cardType(i)||'')+' | '+(o.img||'')+'   # '+pname(i)}).join('\n');
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Daftar disalin'),()=>prompt('Salin:',t))},
+  async pesdbOne(){const i=curIdx;toast('Mengambil dari pesdb…');
+    try{await pesdbSync(i,true);if(curIdx===i)openPlayer(i);toast('Jenis & gambar diambil dari pesdb')}catch(e){toast(e.message,true)}},
+  async pesdbAll(){const n=S.tables.gameplayers.rows.length;let ok=0,fail=0,last='';
+    for(let i=0;i<n;i++){toast('pesdb '+(i+1)+'/'+n+'…');try{if(await pesdbSync(i))ok++}catch(e){fail++;last=e.message;if(fail>=3&&!ok)break}}
+    render();toast(ok+' kartu diperbarui'+(fail?', '+fail+' gagal: '+last:''),!!fail&&!ok)},
+  delPlayer(e){const i=+e.dataset.i,n=pname(i);if(!confirm('Hapus '+n+' dari save?'))return;
+    removePlayers([i]);$('#sheet').hidden=true;document.body.style.overflow='';curIdx=null;render();toast(n+' dihapus')},
+  dedupe(){const rows=S.tables.gameplayers.rows,g={};
+    rows.forEach((r,i)=>{const n=info(i).name;if(!n)return;(g[nz(n)]=g[nz(n)]||[]).push(i)});
+    const del=[],keep=[];
+    for(const k in g){const a=g[k];if(a.length<2)continue;a.sort((x,y)=>P(y)._overall-P(x)._overall||x-y);keep.push(pname(a[0]));del.push(...a.slice(1))}
+    if(!del.length)return toast('Tidak ada nama ganda');
+    if(!confirm('Hapus '+del.length+' kartu ganda ('+keep.join(', ')+')? Kartu OVR tertinggi dipertahankan.'))return;
+    removePlayers(del);render();toast(del.length+' kartu ganda dihapus')},
+  healone(){healOne(curIdx);openPlayer(curIdx);toast('Dipulihkan')},
+  copyId(){const id=cardOf(curIdx);(navigator.clipboard?navigator.clipboard.writeText(id):Promise.reject()).then(()=>toast('ID disalin: '+id),()=>prompt('Salin ID:',id))},
+  boostone(){const p=P(curIdx);const t=num($('#bt').value);const n=Core.boostAbilities(p.parameters,t,$('#incBase').checked);
+    if(syncBase)p._careerplan_base_parameters=p.parameters.slice();dP(curIdx);updateParamInputs();toast(n+' atribut dinaikkan ke '+t)},
+  addSkill(){const v=$('#newSkill').value.trim();if(!v)return;const p=P(curIdx);(p._skills=p._skills||[]);if(!p._skills.includes(v))p._skills.push(v);dP(curIdx);openPlayer(curIdx)},
+  coachmax(){const c=M('iml_coach_v1');for(const k in c.attributes)c.attributes[k]=100;dM('iml_coach_v1');render()},
+  nameImport(){const lines=$('#nameImport').value.split(/\n+/);let n=0;const cards=new Set(S.tables.gameplayers.rows.map(r=>String(r[0])));
+    for(const l of lines){const m=l.trim().match(/^(\d{6,})[\s,;\t]+(.+)$/);if(m&&cards.has(m[1])){(ov[m[1]]=ov[m[1]]||{}).name=m[2].trim();n++}}
+    LS.set(ov);render();toast(n+' nama diterapkan')},
+  nameExport(){const t=S.tables.gameplayers.rows.map((r,i)=>r[0]+', '+(info(i).name||'')).join('\n');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Daftar disalin'),()=>prompt('Salin:',t))},
+  nameClear(){ov={};LS.set(ov);render();toast('Nama manual dihapus')},
+  advApply(){
+    try{
+      const val=parse($('#advTxt').value);
+      if(advKey==='summary'){S.summary=val;S._sumDirty=true}
+      else if(advKey.startsWith('m:')){const k=advKey.slice(2);meta[k]=val;metaDirty.add(k)}
+      else{S.tables[advKey.slice(2)]=val;if(advKey==='t:gameplayers')pl={};if(advKey==='t:squads')sq=null;S._sumDirty=true}
+      refreshBar();toast('Diterapkan');
+    }catch(e){toast('JSON tidak valid: '+e.message,true)}
+  },
+  advDl(){const t=JSON.stringify(advValue(advKey),null,1);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download=advKey.replace(/\W+/g,'_')+'.json';document.body.append(a);a.click();a.remove()}
+};
+
+/* ---------- event ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-tab],[data-open],[data-act],[data-rmskill],#btnOpen,#btnOpen2,#btnSave');if(!t)return;
+  if(t.id==='btnOpen'||t.id==='btnOpen2')return $('#file').click();
+  if(t.id==='btnSave')return saveFile();
+  if(t.dataset.tab){tab=t.dataset.tab;render();window.scrollTo(0,0);return}
+  if(t.dataset.open!==undefined)return openPlayer(+t.dataset.open);
+  if(t.dataset.rmskill!==undefined){const p=P(curIdx);p._skills.splice(+t.dataset.rmskill,1);dP(curIdx);return openPlayer(curIdx)}
+  if(t.dataset.act&&act[t.dataset.act])act[t.dataset.act](t);
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='file'){if(t.files[0])loadFile(t.files[0]);t.value='';return}
+  if(!S)return;
+  if(t.id==='sortBy'){sortBy=t.value;render();return}
+  if(t.id==='advSel'){advKey=t.value;render();return}
+  if(t.id==='syncBase'){syncBase=t.checked;return}
+  if(t.id==='aAttrMode'){const h=$('#aAttrHelp');if(h)h.textContent=t.value==='tpl'?'Atribut mengikuti template pemain.':t.value==='pesdb'?'Angka PESDB yang terbaca akan diterapkan; kolom kosong mengikuti template.':'Mode manual: angka yang kamu isi di bawah akan diterapkan; kolom kosong mengikuti template.';return}
+  if(curIdx!=null){
+    const i=curIdx;
+    if(t.dataset.pf!==undefined){setBy(P(i),t.dataset.pf,num(t.value));dP(i);if(t.dataset.pf==='_nation_id')syncNat(i);return}
+    if(t.dataset.pp!==undefined){const p=P(i),k=+t.dataset.pp;p.parameters[k]=Math.round(num(t.value));
+      if(syncBase&&p._careerplan_base_parameters)p._careerplan_base_parameters[k]=p.parameters[k];
+      if(k===61||k===62){(p.play_style=p.play_style||[0,0])[k-61]=p.parameters[k]}dP(i);return}
+    if(t.dataset.ps!==undefined){const p=P(i),k=+t.dataset.ps;p.play_style[k]=Math.round(num(t.value));p.parameters[61+k]=p.play_style[k];dP(i);return}
+    if(t.dataset.hf){const h=getHealth(),k=cardOf(i);if(h[k]){h[k].fatigue=Math.max(0,num(t.value));dM('iml_health_v1')}return}
+    if(t.dataset.ctype){const c=cardOf(i);(ov[c]=ov[c]||{}).type=t.value.trim()||undefined;LS.set(ov);openPlayer(i);return}
+    if(t.dataset.cimg){const c=cardOf(i);(ov[c]=ov[c]||{}).img=t.value.trim()||undefined;LS.set(ov);openPlayer(i);return}
+    if(t.dataset.name){const c=cardOf(i);(ov[c]=ov[c]||{}).name=t.value.trim()||undefined;LS.set(ov);document.querySelector('#sheet .bar h3').textContent=pname(i);return}
+    if(t.dataset.wf){const w=wrec(i);if(w){const k=t.dataset.wf;w.rec[k]=t.type==='number'?num(t.value):t.value;dM(w.k)}return}
+    if(t.dataset.sqnum){const e2=SQ().squad_data.player_list.find(x=>String(x.gameplayer_id.id)===cardOf(i));if(e2){e2.uniform_number=Math.round(num(t.value));sqDirty=true;refreshBar()}return}
+  }
+  if(t.dataset.sqrow!==undefined){SQ().squad_data.player_list[+t.dataset.sqrow].uniform_number=Math.round(num(t.value));sqDirty=true;refreshBar();render();return}
+  if(t.dataset.tday!==undefined){M('iml_training_v1').plan.days[+t.dataset.tday]=t.value;dM('iml_training_v1');return}
+  if(t.dataset.tfocus){M('iml_training_v1').plan.focus=t.value;dM('iml_training_v1');return}
+  if(t.dataset.club){const w=M('iml_world_v1'),c=w.clubs[String(S.summary.team)];if(c){c[t.dataset.club]=num(t.value);dM('iml_world_v1')}return}
+  if(t.dataset.cf){M('iml_coach_v1')[t.dataset.cf]=t.value;dM('iml_coach_v1');return}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='q'){q=t.value;const pos=t.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(pos,pos);return}
+  if(t.dataset.ca){const c=M('iml_coach_v1');c.attributes[t.dataset.ca]=+t.value;dM('iml_coach_v1');const b=document.querySelector(`[data-cv="${t.dataset.ca}"]`);if(b)b.textContent=t.value}
+});
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)loadFile(f)});
+window.addEventListener('beforeunload',e=>{if(S&&dirtyCount()){e.preventDefault();e.returnValue=''}});
+render();
+})()}
+</script>
+</body>
+</html>
